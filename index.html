@@ -850,6 +850,33 @@ input:focus,textarea:focus,select:focus{outline:none}
 .sp .meta b{font-weight:600}
 .sp .meta .req{background:rgba(180,192,205,.08); color:var(--blue); border:1px solid rgba(180,192,205,.28); font-weight:600}
 .sp .memo{font-size:10.5px; color:var(--ink2); background:rgba(255,255,255,.035); border-radius:6px}
+
+/* ---------- shop · 부탁 주체 강조 ---------- */
+.shop-tools{display:flex; align-items:center; gap:7px; margin:0 2px 7px}
+.shop-tools .slb{font-size:9.5px; font-weight:600; letter-spacing:1.7px; color:var(--ink3)}
+.shop-tools .gtoggle{margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:600; letter-spacing:.1px; padding:5px 9px; border-radius:999px; background:rgba(255,255,255,.035); border:1px solid var(--hair); color:var(--ink2); white-space:nowrap}
+.shop-tools .gtoggle svg{width:11px; height:11px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; opacity:.9}
+.shop-tools .gtoggle.on{color:var(--gold); border-color:var(--goldline); background:rgba(214,174,148,.10)}
+.shop-tools .gtoggle[disabled]{opacity:.32}
+.who-bar{display:flex; gap:6px; align-items:center; overflow-x:auto; padding:0 2px 9px; scrollbar-width:none}
+.who-bar[hidden]{display:none}
+.who-bar::-webkit-scrollbar{display:none}
+.wchip{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; letter-spacing:.1px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.035); border:1px solid var(--hair); color:var(--ink2); white-space:nowrap}
+.wchip i{width:6px; height:6px; border-radius:50%; flex:0 0 auto; background:currentColor; opacity:.85}
+.wchip small{font-size:9.5px; font-weight:600; opacity:.55; font-variant-numeric:tabular-nums}
+.wchip.on{color:var(--gold); border-color:var(--goldline); background:rgba(214,174,148,.10)}
+.wchip.on small{opacity:.85}
+.sp .who{display:flex; align-items:center; gap:5px; margin-bottom:5px}
+.sp .who b{display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:700; letter-spacing:.3px; line-height:1; padding:3px 8px; border-radius:999px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sp .who b svg{width:10px; height:10px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; opacity:.9}
+.sp.on .who b{opacity:.75}
+.grp{display:flex; align-items:center; gap:7px; margin:14px 2px 8px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,.07)}
+.grp:first-child{margin-top:1px}
+.grp i{width:7px; height:7px; border-radius:50%; flex:0 0 auto}
+.grp b{font-size:11.5px; font-weight:700; letter-spacing:-.1px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.grp .n{font-size:9.5px; color:var(--ink3); font-variant-numeric:tabular-nums}
+.grp .amt{font-size:10px; font-weight:600; letter-spacing:.2px; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap}
+.grp .amt.unk{color:var(--ink3); font-weight:500}
 .done-row{background:rgba(255,255,255,.03); border:1px solid var(--hair); border-radius:8px}
 .done-row.on{background:rgba(169,191,174,.09); border-color:rgba(169,191,174,.32)}
 .done-row.on .bx{background:var(--green); border-color:var(--green); color:#0B1410}
@@ -1071,6 +1098,14 @@ input:focus,textarea:focus,select:focus{outline:none}
       <div class="st done"><div class="k">구매 완료</div><div class="v" id="sumDone">0개</div><div class="s" id="sumBar">0%</div></div>
       <div class="st money"><div class="k">예상 총액</div><div class="v" id="sumAed">0 AED</div><div class="s" id="sumKrw">₩0</div></div>
     </div>
+    <div class="shop-tools">
+      <span class="slb">부탁 주체</span>
+      <button class="gtoggle" id="shopGroupBtn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.6h16M4 12h16M4 17.4h9"/><circle cx="18.6" cy="17.4" r="1.7"/></svg>
+        주체별로 묶어보기
+      </button>
+    </div>
+    <div class="who-bar" id="shopWho" hidden></div>
     <div class="chips" id="shopFilters">
       <button class="chip on" data-scat="all">전체</button>
       <button class="chip" data-scat="초콜릿·디저트"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="1.6"/><path d="M3.6 9.6h16.8M3.6 15h16.8M9.6 3.6v16.8M15 3.6v16.8"/></svg>초콜릿·디저트</button>
@@ -1270,11 +1305,13 @@ input:focus,textarea:focus,select:focus{outline:none}
       <input id="shQty" type="number" inputmode="numeric" min="1" max="99" value="1">
     </div>
     <div class="field">
-      <label>요청자 / 태그</label>
-      <input id="shReq" placeholder="예: 영진 부탁 / 건우 픽" maxlength="30">
+      <label>부탁한 사람 · 드릴 사람</label>
+      <input id="shReq" placeholder="예: 영진 부탁 / 엄마 선물 / 팀장님" maxlength="30">
       <div class="quick" style="margin-top:7px">
         <button data-sreq="영진 부탁">영진 부탁</button>
         <button data-sreq="건우 픽">건우 픽</button>
+        <button data-sreq="가족 선물">가족 선물</button>
+        <button data-sreq="지인·회사">지인·회사</button>
         <button data-sreq="공용">공용</button>
       </div>
     </div>
@@ -2432,9 +2469,98 @@ const SHOP_CATS={
   '면세점':{e:CI('<path d="M20.4 12.9 12.9 20.4a1.6 1.6 0 0 1-2.3 0L3.6 13.4V3.6h9.8l7 7a1.6 1.6 0 0 1 0 2.3Z"/><circle cx="7.9" cy="7.9" r="1.3"/>'), c:'#B4C0CD', bg:'rgba(180,192,205,.09)', bd:'rgba(180,192,205,.28)'},
   '기념품·기타':{e:CI('<rect x="3.6" y="8.6" width="16.8" height="11.8" rx="1.5"/><path d="M3.6 13h16.8M12 8.6v11.8"/><path d="M12 8.6c-1-3-2.4-4.2-4-3.6-1.6.6-1.4 3.4 4 3.6s5.6-2.9 4-3.6c-1.6-.6-3 .6-4 3.6Z"/>'), c:'#A9BFAE', bg:'rgba(169,191,174,.09)', bd:'rgba(169,191,174,.28)'}
 };
-const shopUI={cat:'all', editing:null, done:false, photo:null, file:null, cleared:false};
+const shopUI={cat:'all', who:'__all', group:!!lsGet('dubai.shopGroup',0), editing:null, done:false, photo:null, file:null, cleared:false};
 function shopCat(c){ return SHOP_CATS[c]||SHOP_CATS['기념품·기타']; }
 function shopCloud(){ return DB.mode==='cloud' && !DB.shopLocal; }
+
+/* ---- 부탁 주체(requester) 색·필터·묶어보기 ---- */
+const WHO_TONES={
+  gold:{c:'#D6AE94', bg:'rgba(214,174,148,.10)', bd:'rgba(214,174,148,.36)'},
+  blue:{c:'#A9BED4', bg:'rgba(169,190,212,.10)', bd:'rgba(169,190,212,.36)'},
+  sage:{c:'#A9BFAE', bg:'rgba(169,191,174,.10)', bd:'rgba(169,191,174,.36)'},
+  warm:{c:'#D3A480', bg:'rgba(211,164,128,.10)', bd:'rgba(211,164,128,.36)'},
+  slate:{c:'#9FA8B4', bg:'rgba(159,168,180,.09)', bd:'rgba(159,168,180,.32)'},
+  rose:{c:'#C7A9BE', bg:'rgba(199,169,190,.10)', bd:'rgba(199,169,190,.34)'},
+  dim:{c:'#7C7C86', bg:'rgba(255,255,255,.045)', bd:'rgba(255,255,255,.13)'}
+};
+const WHO_RULES=[
+  [/영진/, 'gold'],
+  [/건우/, 'blue'],
+  [/가족|엄마|아빠|부모|어머니|아버지|동생|형제|형님|누나|언니|오빠|할머니|할아버지|친척|조카/, 'sage'],
+  [/지인|회사|동료|직장|팀|친구|선배|후배|사장|과장|대리|거래처|업체/, 'warm'],
+  [/공용|공통|공동|함께|우리|둘 다/, 'slate']
+];
+const WHO_PRESET=['영진 부탁','건우 픽','가족 선물','지인·회사','공용'];
+const PERSON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.3"/><path d="M5.6 20a6.4 6.4 0 0 1 12.8 0"/></svg>';
+function whoKey(x){ return String(x&&x.requester!=null?x.requester:'').trim(); }
+function whoTone(v){
+  const s=String(v==null?'':v).trim();
+  if(!s) return Object.assign({k:'dim', label:'주체 미정'}, WHO_TONES.dim);
+  for(let i=0;i<WHO_RULES.length;i++){
+    if(WHO_RULES[i][0].test(s)){ const k=WHO_RULES[i][1]; return Object.assign({k:k, label:s}, WHO_TONES[k]); }
+  }
+  let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+  const pal=['rose','warm','sage','blue','slate','gold'];
+  const k=pal[h%pal.length];
+  return Object.assign({k:k, label:s}, WHO_TONES[k]);
+}
+function shopWhoList(){
+  const m=new Map();
+  (DB.shop||[]).forEach(x=>{ const k=whoKey(x); m.set(k,(m.get(k)||0)+1); });
+  const out=[];
+  WHO_PRESET.forEach(p=>{ if(m.has(p)) out.push(p); });
+  const custom=[];
+  m.forEach((n,k)=>{ if(k && WHO_PRESET.indexOf(k)<0) custom.push(k); });
+  custom.sort((a,b)=>m.get(b)-m.get(a)).forEach(k=>out.push(k));
+  if(m.has('')) out.push('');
+  return out.map(k=>({key:k, n:m.get(k), label:k||'주체 미정', tone:whoTone(k)}));
+}
+function renderShopWho(){
+  const bar=$('#shopWho'), btn=$('#shopGroupBtn');
+  if(!bar||!btn) return;
+  const total=(DB.shop||[]).length;
+  const items=shopWhoList();
+  if(shopUI.who!=='__all' && items.map(x=>x.key).indexOf(shopUI.who)<0) shopUI.who='__all';
+  bar.hidden=!total;
+  btn.disabled=!total;
+  if(!total){ bar.innerHTML=''; }
+  else{
+    bar.innerHTML='<button class="wchip'+(shopUI.who==='__all'?' on':'')+'" data-shwho="__all">모든 주체<small>'+total+'</small></button>'
+      +items.map(it=>{
+        const on=shopUI.who===it.key;
+        const st=on?'color:'+it.tone.c+';border-color:'+it.tone.bd+';background:'+it.tone.bg:'';
+        return '<button class="wchip'+(on?' on':'')+'" data-shwho="'+esc(it.key)+'" style="'+st+'">'
+          +'<i style="background:'+it.tone.c+'"></i>'+esc(it.label)+'<small>'+it.n+'</small></button>';
+      }).join('');
+  }
+  btn.classList.toggle('on',!!shopUI.group);
+  btn.setAttribute('aria-pressed',shopUI.group?'true':'false');
+}
+function shopCard(x){
+  const c=shopCat(x.category);
+  const req=whoKey(x);
+  const w=whoTone(req);
+  const aed=x.price_aed==null||x.price_aed===''?null:Number(x.price_aed);
+  const qty=Number(x.qty)||1;
+  return '<div class="sp '+(x.done?'on':'')+'">'
+    +'<button class="bx" data-shoptoggle="'+esc(x.id)+'" aria-label="구매 완료">✓</button>'
+    +(x.photo_url?'<img class="pic" src="'+esc(x.photo_url)+'" alt="사진" loading="lazy" data-lb="'+esc(x.photo_url)+'">':'')
+    +'<div class="bd">'
+      +(req?'<div class="who"><b style="color:'+w.c+';background:'+w.bg+';border:1px solid '+w.bd+'">'+PERSON_SVG+esc(req)+'</b></div>':'')
+      +'<div class="nm"><span class="tx">'+esc(x.name)+'</span>'
+        +'<span class="cat" style="color:'+c.c+';background:'+c.bg+';border:1px solid '+c.bd+'">'+c.e+' '+esc(x.category||'기념품·기타')+'</span></div>'
+      +'<div class="meta">'
+        +(aed!==null&&!isNaN(aed)
+          ?'<b>'+nf(aed)+' AED</b>'+(qty>1?'<span>× '+qty+' = '+nf(aed*qty)+' AED</span>':'')+'<span class="dim">· ₩'+nf(Math.round(aed*qty*rate.val))+'</span>'
+          :'<span class="dim">가격 미정</span>')
+      +'</div>'
+      +(x.memo?'<div class="memo">'+esc(x.memo)+'</div>':'')
+      +'<div class="acts">'
+        +'<button class="ia gold" data-shopedit="'+esc(x.id)+'">수정</button>'
+        +'<button class="ia red" data-shopdel="'+esc(x.id)+'">✕</button>'
+      +'</div>'
+    +'</div></div>';
+}
 
 function renderShop(){
   const list=DB.shop||[];
@@ -2455,38 +2581,36 @@ function renderShop(){
   if(f==='남은 것') arr=arr.filter(x=>!x.done);
   else if(f==='산 것') arr=arr.filter(x=>x.done);
   else if(f!=='all') arr=arr.filter(x=>x.category===f);
+  if(shopUI.who!=='__all') arr=arr.filter(x=>whoKey(x)===shopUI.who);
   arr.sort((a,b)=>(a.done?1:0)-(b.done?1:0)||((+a.id||0)-(+b.id||0)));
 
+  renderShopWho();
   const box=$('#shopList');
   if(!arr.length){
+    const msg = shopUI.who!=='__all'
+      ? '이 주체로 담은 품목이 없어.<br>아래 <b>모든 주체</b>를 눌러 전체로 돌아갈 수 있어.'
+      : (list.length?'이 조건에 맞는 품목이 없어.':'아직 담은 게 없어.<br>위 아랍맨 추천에서 <b>위시리스트에 담기</b>를 누르거나<br>직접 품목을 추가해 봐.');
     box.innerHTML='<div class="card tight"><div class="empty"><div class="big">'+CI('<path d="M6 8h12l-1 12.5H7Z"/><path d="M9.2 8V6.6a2.8 2.8 0 0 1 5.6 0V8"/>')+'</div>'
-      +(list.length?'이 조건에 맞는 품목이 없어.':'아직 담은 게 없어.<br>위 아랍맨 추천에서 <b>위시리스트에 담기</b>를 누르거나<br>직접 품목을 추가해 봐.')
-      +'</div></div>';
+      +msg+'</div></div>';
     return;
   }
-  box.innerHTML=arr.map(x=>{
-    const c=shopCat(x.category);
-    const aed=x.price_aed==null||x.price_aed===''?null:Number(x.price_aed);
-    const qty=Number(x.qty)||1;
-    return '<div class="sp '+(x.done?'on':'')+'">'
-      +'<button class="bx" data-shoptoggle="'+esc(x.id)+'" aria-label="구매 완료">✓</button>'
-      +(x.photo_url?'<img class="pic" src="'+esc(x.photo_url)+'" alt="사진" loading="lazy" data-lb="'+esc(x.photo_url)+'">':'')
-      +'<div class="bd">'
-        +'<div class="nm"><span class="tx">'+esc(x.name)+'</span>'
-          +'<span class="cat" style="color:'+c.c+';background:'+c.bg+';border:1px solid '+c.bd+'">'+c.e+' '+esc(x.category||'기념품·기타')+'</span></div>'
-        +'<div class="meta">'
-          +(aed!==null&&!isNaN(aed)
-            ?'<b>'+nf(aed)+' AED</b>'+(qty>1?'<span>× '+qty+' = '+nf(aed*qty)+' AED</span>':'')+'<span class="dim">· ₩'+nf(Math.round(aed*qty*rate.val))+'</span>'
-            :'<span class="dim">가격 미정</span>')
-          +(x.requester?'<span class="req">'+esc(x.requester)+'</span>':'')
-        +'</div>'
-        +(x.memo?'<div class="memo">'+esc(x.memo)+'</div>':'')
-        +'<div class="acts">'
-          +'<button class="ia gold" data-shopedit="'+esc(x.id)+'">수정</button>'
-          +'<button class="ia red" data-shopdel="'+esc(x.id)+'">✕</button>'
-        +'</div>'
-      +'</div></div>';
-  }).join('');
+  if(shopUI.group){
+    const order=shopWhoList().map(x=>x.key);
+    const g=new Map();
+    arr.forEach(x=>{ const k=whoKey(x); if(!g.has(k)) g.set(k,[]); g.get(k).push(x); });
+    const gk=[]; g.forEach((v,k)=>gk.push(k));
+    gk.sort((a,b)=>{ const ia=order.indexOf(a), ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
+    box.innerHTML=gk.map(k=>{
+      const gi=g.get(k); const tone=whoTone(k);
+      const has=gi.some(x=>x.price_aed!=null&&x.price_aed!=='');
+      const sum=gi.reduce((s,x)=>s+(Number(x.price_aed)||0)*(Number(x.qty)||1),0);
+      return '<div class="grp"><i style="background:'+tone.c+'"></i><b>'+esc(k||'주체 미정')+'</b><span class="n">'+gi.length+'개</span>'
+        +'<span class="amt'+(has?'':' unk')+'">· '+(has?nf(Math.round(sum))+' AED':'가격 미정')+'</span></div>'
+        +gi.map(x=>shopCard(x)).join('');
+    }).join('');
+  } else {
+    box.innerHTML=arr.map(x=>shopCard(x)).join('');
+  }
 }
 
 function convShopPrice(){
@@ -2797,11 +2921,13 @@ function bindShop(){
   $('#shPrevDel').onclick=()=>{ shopUI.file=null; shopUI.photo=null; shopUI.cleared=true; $('#shFile').value=''; paintShopPhoto(); };
   $('#giftAdd').onclick=addGiftToShop;
   $('#giftNext').onclick=()=>{ if(gift.busy) return; gift.left=60; giftFetch(true); };
+  $('#shopGroupBtn').onclick=()=>{ if(!(DB.shop||[]).length) return; shopUI.group=!shopUI.group; lsSet('dubai.shopGroup',shopUI.group?1:0); renderShop(); };
   document.body.addEventListener('click',e=>{
     const st=e.target.closest('[data-shoptoggle]'); if(st){ toggleShop(st.dataset.shoptoggle); return; }
     const se=e.target.closest('[data-shopedit]'); if(se){ const it=(DB.shop||[]).find(x=>String(x.id)===se.dataset.shopedit); if(it) openShopSheet(it); return; }
     const sd=e.target.closest('[data-shopdel]'); if(sd){ delShop(sd.dataset.shopdel); return; }
     const sr=e.target.closest('[data-sreq]'); if(sr){ $('#shReq').value=sr.dataset.sreq; return; }
+    const wc=e.target.closest('[data-shwho]'); if(wc){ shopUI.who=wc.dataset.shwho; renderShop(); return; }
     const chip=e.target.closest('#shopFilters .chip'); if(chip){ $$('#shopFilters .chip').forEach(c=>c.classList.toggle('on',c===chip)); shopUI.cat=chip.dataset.scat; renderShop(); return; }
   });
 }
