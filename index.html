@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script>try{var _dt=localStorage.getItem('dubai.theme');document.documentElement.setAttribute('data-theme',_dt==='centurion'?'centurion':'boarding');}catch(e){document.documentElement.setAttribute('data-theme','boarding');}</script>
 <style>
 :root{
   --bg:#09090B; --bg2:#0C0C0F; --card:#111114; --card2:#16161B; --card3:#1B1B21;
@@ -892,12 +893,235 @@ input:focus,textarea:focus,select:focus{outline:none}
   .nav button .ic{width:22px; height:22px}
 }
 
+/* ============================================================
+   BOARDING PASS · 컴포넌트 (공통)
+   ============================================================ */
+/* ---------- theme switch ---------- */
+.themebtn{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; font-size:9px; font-weight:800; letter-spacing:.5px;
+  padding:4px 8px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid var(--hair); color:var(--ink2)}
+.themebtn svg{width:10px; height:10px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.brand-txt.alt{display:none}
+html[data-theme="centurion"] .brand-txt{display:none}
+html[data-theme="centurion"] .brand-txt.alt{display:inline}
+.h-eyebrow .he2{display:none}
+html[data-theme="centurion"] .h-eyebrow .he1{display:none}
+html[data-theme="centurion"] .h-eyebrow .he2{display:inline}
+
+/* ---------- boarding pass hero ---------- */
+.hero.bp{padding-top:34px}
+.bp-strip{position:absolute; top:0; left:0; right:0; height:23px; display:flex; align-items:center; gap:7px; padding:0 16px;
+  background:linear-gradient(90deg,#8A2835,#691E29); color:#F7E6CE; font-size:8px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase}
+.bp-strip b{font-weight:800; letter-spacing:1.9px; opacity:.98}
+.bp-strip .bp-rt{margin-left:auto; opacity:.88}
+.bp-strip .bp-cl{opacity:.7; letter-spacing:1.1px}
+.bp-air{display:flex; align-items:center; gap:4px; margin:2px 0 11px; position:relative}
+.bp-port{min-width:0}
+.bp-port b{display:block; font-family:'Cormorant Garamond',Georgia,serif; font-size:32px; font-weight:600; letter-spacing:1.6px; line-height:.98; color:var(--ink)}
+.bp-port span{display:block; font-size:8.5px; letter-spacing:.7px; color:var(--ink3); margin-top:3px; text-transform:uppercase; font-weight:700}
+.bp-port.r{text-align:right; margin-left:auto}
+.bp-plane{flex:1 1 auto; display:flex; align-items:center; color:var(--gold); opacity:.85; padding:0 6px}
+.bp-plane svg{width:17px; height:17px; fill:currentColor; flex:0 0 auto; margin:0 6px}
+.bp-plane:before,.bp-plane:after{content:""; height:1px; flex:1 1 auto; min-width:8px}
+.bp-plane:before{background:linear-gradient(90deg,transparent,var(--line2))}
+.bp-plane:after{background:linear-gradient(90deg,var(--line2),transparent)}
+.bp-perf{position:relative; margin:14px 0 0; border-top:1.5px dashed var(--line2)}
+.bp-perf:before,.bp-perf:after{content:""; position:absolute; top:-9px; width:18px; height:18px; border-radius:50%;
+  background:var(--bg2); box-shadow:inset 0 0 0 1px var(--line)}
+.bp-perf:before{left:calc(-16px - 9px)}
+.bp-perf:after{right:calc(-16px - 9px)}
+.bp-stub{display:flex; align-items:flex-end; gap:9px; padding-top:10px}
+.bp-f{min-width:0}
+.bp-f span{display:block; font-size:7px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--ink3)}
+.bp-f b{display:block; font-size:10.5px; font-weight:800; letter-spacing:.5px; margin-top:2px; white-space:nowrap}
+.bp-code{flex:1 1 auto; height:20px; min-width:40px; border-radius:2px; opacity:.7;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 3px,var(--ink) 3px 4.5px,transparent 4.5px 7px,var(--ink) 7px 9.5px,transparent 9.5px 11px)}
+
+/* ---------- shop card: luggage tag + status toggle ---------- */
+.sp .sh-top{display:flex; align-items:center; gap:6px; margin-bottom:6px; min-width:0}
+.sp .sh-top .who{margin-bottom:0; min-width:0; flex:0 0 auto; max-width:62%}
+.sp .who-empty{flex:1 1 auto}
+.sp .bd{border-left:1px dashed var(--line2); padding-left:11px}
+.stpill{margin-left:auto; flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; font-size:9.5px; font-weight:800; letter-spacing:.3px;
+  padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.04); border:1px solid var(--line2); color:var(--ink2); white-space:nowrap}
+.stpill.on{background:var(--greenbg); border-color:rgba(169,191,174,.44); color:var(--green)}
+.stpill:active{transform:scale(.96)}
+.ia.ai{color:var(--gold); border-color:var(--goldline); background:var(--goldbg)}
+.ia[disabled]{opacity:.6}
+
+/* ---------- gift collapse ---------- */
+.gift-hd{cursor:pointer}
+.gift-toggle{flex:0 0 auto; margin-left:auto; font-size:10px; font-weight:700; letter-spacing:.2px; padding:5px 10px; border-radius:999px;
+  background:rgba(255,255,255,.05); border:1px solid var(--line2); color:var(--ink2); white-space:nowrap}
+.gift-hd .gw span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#giftBodyWrap{margin-top:1px}
+.gift-hd .gift-timer{margin-left:0}
+
+/* ---------- sheet memo row ---------- */
+.lab-row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px}
+.lab-row label{font-size:10px; font-weight:600; letter-spacing:1px; color:var(--ink3); text-transform:uppercase}
+.ai-mini{font-size:10px; font-weight:700; letter-spacing:.2px; padding:4px 9px; border-radius:999px; background:var(--goldbg); border:1px solid var(--goldline); color:var(--gold); white-space:nowrap}
+.ai-mini[disabled]{opacity:.55}
+
+/* ---------- places + map ---------- */
+.mapcard{padding:10px 10px 4px; margin-bottom:12px}
+.mapcard #map{height:236px; min-height:0; border-radius:10px}
+.mapcard .map-legend{padding:0 2px 5px; margin-top:6px}
+
+/* ============================================================
+   EMIRATES BOARDING PASS · LIGHT THEME (기본)
+   ============================================================ */
+html[data-theme="boarding"]{
+  --bg:#F7F4EC; --bg2:#EFE9DC; --card:#FFFFFF; --card2:#FBF8F1; --card3:#F2EBDD;
+  --line:#DFD6C3; --line2:#CFC2A8; --hair:rgba(30,27,22,.10);
+  --ink:#1E1B16; --ink2:#60584B; --ink3:#93876F;
+  --gold:#B58438; --gold2:#986B28; --goldbg:rgba(181,132,56,.12); --goldline:rgba(181,132,56,.42);
+  --silver:#6E6353;
+  --blue:#3D5E80; --bluebg:rgba(61,94,128,.10);
+  --green:#3E7A58; --greenbg:rgba(62,122,88,.12);
+  --orange:#A8622A; --orangebg:rgba(168,98,42,.10);
+  --red:#A0322B; --redbg:rgba(160,50,43,.10);
+  --burg:#8A2835; --burgbg:rgba(138,40,53,.08); --burgline:rgba(138,40,53,.26);
+  --sh:0 1px 0 rgba(255,255,255,.9) inset, 0 8px 20px rgba(122,100,64,.10);
+  color-scheme:light;
+}
+html[data-theme="boarding"] body{
+  background:
+    radial-gradient(700px 320px at 92% -10%, rgba(181,132,56,.13), transparent 68%),
+    radial-gradient(560px 300px at -6% 8%, rgba(138,40,53,.055), transparent 62%),
+    var(--bg);
+}
+html[data-theme="boarding"] .hdr{background:linear-gradient(180deg, rgba(247,244,236,.99), rgba(247,244,236,.94)); border-bottom:1px solid var(--line)}
+html[data-theme="boarding"] .brand .chip{background:var(--burg); color:#FBF1E1; border-color:var(--burg); width:34px; font-size:7px; letter-spacing:.9px}
+html[data-theme="boarding"] .brand-txt{color:var(--burg); letter-spacing:2.6px}
+html[data-theme="boarding"] .themebtn{background:#FFFDF8; border-color:var(--line2); color:var(--burg)}
+html[data-theme="boarding"] .who{background:#FFFDF8; border-color:var(--goldline); color:var(--gold2)}
+html[data-theme="boarding"] .h-eyebrow{color:var(--burg); opacity:.85}
+html[data-theme="boarding"] .clk{background:#FFFDF8; border-color:var(--line)}
+html[data-theme="boarding"] .clk.gst{background:var(--goldbg); border-color:var(--goldline)}
+html[data-theme="boarding"] .clk .dt, html[data-theme="boarding"] .clk .lbl{color:var(--ink3)}
+html[data-theme="boarding"] .clk.gst .lbl, html[data-theme="boarding"] .clk.gst .dt{color:var(--gold2)}
+html[data-theme="boarding"] .diff{background:#F2EBDD; border-color:var(--line2); color:var(--ink2)}
+html[data-theme="boarding"] .nav{background:rgba(252,249,242,.98); border-top:1px solid var(--line)}
+html[data-theme="boarding"] .nav button.on{color:var(--burg); background:var(--burgbg)}
+html[data-theme="boarding"] .card{background:linear-gradient(180deg,#FFFFFF,#FDFBF6); border-color:var(--line); box-shadow:var(--sh)}
+html[data-theme="boarding"] .btn{background:#F4EEE2; border-color:var(--line2); color:var(--ink)}
+html[data-theme="boarding"] .btn.primary{background:linear-gradient(180deg,#9B3341,#7C2230); color:#FBF3E4; border-color:#7C2230; box-shadow:0 6px 16px rgba(124,34,48,.20)}
+html[data-theme="boarding"] .btn.ghost{background:#FFFDF8; color:var(--ink2)}
+html[data-theme="boarding"] .mini{background:var(--goldbg); border-color:var(--goldline); color:var(--gold2)}
+html[data-theme="boarding"] .mini.gray{background:#F4EEE2; border-color:var(--line2); color:var(--ink2)}
+html[data-theme="boarding"] .pill{background:var(--goldbg); color:var(--gold2); border-color:var(--goldline)}
+html[data-theme="boarding"] .pill.blue{background:var(--bluebg); color:var(--blue); border-color:rgba(61,94,128,.26)}
+html[data-theme="boarding"] .banner{background:#FBEDE1; border-color:rgba(168,98,42,.28); color:#7C4520}
+html[data-theme="boarding"] .banner b{color:#5E3010}
+/* hero */
+html[data-theme="boarding"] .hero.bp{background:linear-gradient(160deg,#FFFFFF,#FBF5E9 62%); border-color:var(--line)}
+html[data-theme="boarding"] .hero.bp:before{background:radial-gradient(circle, rgba(181,132,56,.15), transparent 66%)}
+html[data-theme="boarding"] .bp-perf:before, html[data-theme="boarding"] .bp-perf:after{background:var(--bg)}
+html[data-theme="boarding"] .bp-code{opacity:.8}
+html[data-theme="boarding"] .dday .num{background:linear-gradient(180deg,#8A2835,#6A1F2A 62%,#4E1620); -webkit-background-clip:text; background-clip:text; color:transparent}
+html[data-theme="boarding"] .count{color:var(--burg)}
+html[data-theme="boarding"] .bar{background:#EFE7D6}
+html[data-theme="boarding"] .bar i{background:linear-gradient(90deg,#8A2835,#C08A43)}
+html[data-theme="boarding"] .step{background:#FFFDF8; border-color:var(--line)}
+html[data-theme="boarding"] .step.on{background:var(--goldbg); border-color:var(--goldline)}
+html[data-theme="boarding"] .fl-mid .line:after{background:#fff; color:var(--burg)}
+html[data-theme="boarding"] .fl-foot .kv{background:#F8F3E8; border-color:var(--line); color:var(--ink2)}
+html[data-theme="boarding"] .dress{background:rgba(61,94,128,.07); border-color:rgba(61,94,128,.16)}
+html[data-theme="boarding"] .dress p{color:#42505E}
+html[data-theme="boarding"] .dress b{color:#26313C}
+/* surfaces using white overlays */
+html[data-theme="boarding"] .ck-add input,
+html[data-theme="boarding"] .chip,
+html[data-theme="boarding"] .rec,
+html[data-theme="boarding"] .wchip,
+html[data-theme="boarding"] .quick button,
+html[data-theme="boarding"] .ia,
+html[data-theme="boarding"] .seg button,
+html[data-theme="boarding"] .geo-res button,
+html[data-theme="boarding"] .tr-in input,
+html[data-theme="boarding"] .tr-chips button,
+html[data-theme="boarding"] .tr-acts button,
+html[data-theme="boarding"] .ai-chip,
+html[data-theme="boarding"] .ai-in input,
+html[data-theme="boarding"] .chat-in input[type=text],
+html[data-theme="boarding"] .chat-in .ph-btn,
+html[data-theme="boarding"] .field input,
+html[data-theme="boarding"] .field textarea,
+html[data-theme="boarding"] .field select,
+html[data-theme="boarding"] .money-in,
+html[data-theme="boarding"] .done-row,
+html[data-theme="boarding"] .sh-prev label,
+html[data-theme="boarding"] .gift-toggle,
+html[data-theme="boarding"] .shop-tools .gtoggle,
+html[data-theme="boarding"] .tr-tip,
+html[data-theme="boarding"] .gift-item,
+html[data-theme="boarding"] .pl,
+html[data-theme="boarding"] .pl .ico,
+html[data-theme="boarding"] .pl .mm,
+html[data-theme="boarding"] .sp .memo,
+html[data-theme="boarding"] .phrase .spk,
+html[data-theme="boarding"] .wxd,
+html[data-theme="boarding"] .ck-box{background:#FFFDF8; border-color:var(--line2)}
+html[data-theme="boarding"] .chip.on,
+html[data-theme="boarding"] .wchip.on,
+html[data-theme="boarding"] .seg button.on,
+html[data-theme="boarding"] .ia.gold,
+html[data-theme="boarding"] .ia.ai,
+html[data-theme="boarding"] .tr-acts button.pri,
+html[data-theme="boarding"] .phrase .spk.on,
+html[data-theme="boarding"] .shop-tools .gtoggle.on{background:var(--goldbg); border-color:var(--goldline); color:var(--gold2)}
+html[data-theme="boarding"] .ia.red{background:var(--redbg); border-color:rgba(160,50,43,.26); color:var(--red)}
+html[data-theme="boarding"] .done-row.on,
+html[data-theme="boarding"] .stpill.on{background:var(--greenbg); border-color:rgba(62,122,88,.34); color:var(--green)}
+html[data-theme="boarding"] .tr-acts button.on{background:var(--bluebg); border-color:rgba(61,94,128,.26); color:var(--blue)}
+/* shop */
+html[data-theme="boarding"] .shop-sum .st{background:linear-gradient(180deg,#FFFFFF,#FCF9F2); border-color:var(--line)}
+html[data-theme="boarding"] .shop-sum .st.money{background:linear-gradient(180deg,#FFF9EE,#FDF3E2); border-color:var(--goldline)}
+html[data-theme="boarding"] .sp{background:#FFFFFF; border-color:var(--line)}
+html[data-theme="boarding"] .sp .bd{border-left-color:#D9CAAF}
+html[data-theme="boarding"] .sp .who b{font-weight:700}
+html[data-theme="boarding"] .gift{background:linear-gradient(160deg,#FFFDF8,#FBF2E3 66%); border-color:var(--goldline)}
+html[data-theme="boarding"] .gift:before{background:radial-gradient(circle, rgba(181,132,56,.17), transparent 68%)}
+html[data-theme="boarding"] .gift-item{background:#FFFDF8; border-color:var(--line)}
+html[data-theme="boarding"] .gift-item .tp{border-top-color:rgba(30,27,22,.10); color:var(--ink2)}
+html[data-theme="boarding"] .sp .memo{color:var(--ink2)}
+/* sheet / modal */
+html[data-theme="boarding"] .sheet{background:rgba(30,24,16,.42)}
+html[data-theme="boarding"] .sheet-in{background:linear-gradient(180deg,#FFFDF8,#F8F2E6); border-color:var(--line2)}
+html[data-theme="boarding"] #aiSheet .sheet-in{background:linear-gradient(180deg,#FFFDF8,#F8F2E6); border-color:var(--goldline)}
+html[data-theme="boarding"] .who-btn{background:linear-gradient(180deg,#FFFFFF,#FAF5EA); border-color:var(--line2)}
+html[data-theme="boarding"] .who-btn .av{background:var(--goldbg); border-color:var(--goldline); color:var(--gold2)}
+html[data-theme="boarding"] .who-btn.blue .av{background:var(--bluebg); border-color:rgba(61,94,128,.26); color:var(--blue)}
+html[data-theme="boarding"] .msg .bb, html[data-theme="boarding"] .ai-msg, html[data-theme="boarding"] .ai-typing{background:#FFFDF8; border-color:var(--line2)}
+html[data-theme="boarding"] .msg.me .bb, html[data-theme="boarding"] .ai-msg.me{background:linear-gradient(180deg,#F4DFC7,#E8C9A8); color:#3A2413; border-color:rgba(181,132,56,.32)}
+/* fab */
+html[data-theme="boarding"] .fab{background:linear-gradient(180deg,#F0DCC4,#C79B70); box-shadow:0 10px 24px rgba(90,70,40,.28), 0 0 0 2px #FFFDF8, 0 0 0 3.5px rgba(181,132,56,.5)}
+html[data-theme="boarding"] .fab:before{border-color:rgba(181,132,56,.45)}
+html[data-theme="boarding"] .fab .online{border-color:#FFFDF8}
+html[data-theme="boarding"] .fab-bub{background:#FFFDF8; color:var(--ink); border-color:var(--goldline); box-shadow:0 8px 20px rgba(90,70,40,.18)}
+html[data-theme="boarding"] .fab-bub:after{background:#FFFDF8; border-right-color:var(--goldline); border-bottom-color:var(--goldline)}
+/* map */
+html[data-theme="boarding"] .leaflet-popup-content-wrapper{background:#FFFDF8; color:var(--ink); border-color:var(--line2); box-shadow:0 10px 24px rgba(60,45,25,.25)}
+html[data-theme="boarding"] .leaflet-popup-tip{background:#FFFDF8}
+html[data-theme="boarding"] .leaflet-popup-content a{color:var(--gold2)}
+html[data-theme="boarding"] .leaflet-bar a{background:#FFFDF8; color:var(--ink); border-color:var(--line2)}
+html[data-theme="boarding"] .leaflet-bar a:hover{background:#F4EEE2}
+html[data-theme="boarding"] .map-legend{color:var(--ink2)}
+html[data-theme="boarding"] .mapcard{background:#FFFFFF; border-color:var(--line)}
+/* hairline borders */
+html[data-theme="boarding"] .ck-row,
+html[data-theme="boarding"] .et,
+html[data-theme="boarding"] .phrase,
+html[data-theme="boarding"] .tr-out,
+html[data-theme="boarding"] .grp{border-color:rgba(30,27,22,.09)}
+
 @media (max-width:370px){
   .dday .num{font-size:44px}
   .h-title{font-size:16px}
   .h-date{font-size:13px}
   .nav button{font-size:9px}
   .clk b{font-size:17.5px}
+  .brand-txt{display:none}
 }
 </style>
 </head>
@@ -905,12 +1129,15 @@ input:focus,textarea:focus,select:focus{outline:none}
 <header class="hdr">
   <div class="hdr-in">
     <div class="hrow">
-      <div class="brand"><span class="chip">DXB</span><span class="brand-txt">Centurion Brief</span></div>
+      <div class="brand"><span class="chip">DXB</span><span class="brand-txt">Emirates Brief</span><span class="brand-txt alt">Centurion Brief</span></div>
+      <button class="themebtn" id="themeBtn" aria-label="테마 전환 (보딩패스 ↔ 센츄리온)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a8.4 8.4 0 1 0 0 16.8 4.2 4.2 0 0 1 0-8.4 4.2 4.2 0 0 1 0-8.4Z"/></svg><span id="themeLbl">보딩패스</span>
+      </button>
       <button class="who" id="whoBtn"><span id="whoTxt">누구세요?</span><span class="caret">▾</span></button>
     </div>
     <div class="h-title-wrap">
       <div>
-        <div class="h-eyebrow">Private Member Desk</div>
+        <div class="h-eyebrow"><span class="he1">Boarding Pass</span><span class="he2">Private Member Desk</span></div>
         <div class="h-title">고건우 두바이 출장</div>
       </div>
       <div class="h-date">12.05 – 12.12</div>
@@ -936,7 +1163,13 @@ input:focus,textarea:focus,select:focus{outline:none}
 
   <!-- ================= HOME ================= -->
   <section class="page" id="pgHome">
-    <div class="card hero">
+    <div class="card hero bp">
+      <div class="bp-strip"><b>KE 5951</b><span class="bp-rt">Seoul → Dubai</span><span class="bp-cl">A380 · Y</span></div>
+      <div class="bp-air">
+        <div class="bp-port"><b>ICN</b><span>Seoul · T1</span></div>
+        <div class="bp-plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 12.3c0-.5-.4-.9-.9-.9h-4.8L12.6 4h-1.9l1.6 7.4H7.1L5.4 9.2H3.9l1 3.1-1 3.1h1.5l1.7-2.2h5.2L10.7 21h1.9l3-7.4h4.8c.5 0 .9-.4.9-.9Z"/></svg></div>
+        <div class="bp-port r"><b>DXB</b><span>Dubai · T3</span></div>
+      </div>
       <div class="hero-top">
         <span class="pill" id="phasePill">출국까지</span>
         <span class="muted" id="phaseNote" style="font-size:11px"></span>
@@ -949,6 +1182,13 @@ input:focus,textarea:focus,select:focus{outline:none}
       <div class="bar"><i id="heroBar"></i></div>
       <div class="hero-foot"><span id="heroFrom">—</span><span id="heroTo">—</span></div>
       <div class="hero-steps" id="heroSteps"></div>
+      <div class="bp-perf"></div>
+      <div class="bp-stub">
+        <div class="bp-f"><span>Passenger</span><b>KO GEONWOO</b></div>
+        <div class="bp-f"><span>Date</span><b>05 DEC</b></div>
+        <div class="bp-f"><span>Dep</span><b>23:40</b></div>
+        <div class="bp-code" aria-hidden="true"></div>
+      </div>
     </div>
 
     <div class="ph"><h2>항공편</h2><span class="sp"></span><span class="cnt">에미레이트항공 운항 · A380-800</span></div>
@@ -1040,6 +1280,17 @@ input:focus,textarea:focus,select:focus{outline:none}
       <h2>장소</h2><span class="cnt" id="placeCnt"></span><span class="sp"></span>
       <button class="mini" id="addPlaceTop">+ 장소 추가</button>
     </div>
+    <div class="card tight mapcard">
+      <div id="map"></div>
+      <div class="map-legend">
+        <span><i style="background:#D6AE94"></i>숙소</span>
+        <span><i style="background:#B4C0CD"></i>출장지</span>
+        <span><i style="background:#D3A480"></i>맛집·카페</span>
+        <span><i style="background:#A9BFAE"></i>관광·쇼핑</span>
+        <span><i style="background:#D9DDE3"></i>공항</span>
+        <span class="dim">핀을 누르면 길찾기</span>
+      </div>
+    </div>
     <div class="chips" id="placeFilters">
       <button class="chip on" data-cat="all">전체</button>
       <button class="chip" data-cat="숙소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.6v-6.2h18v6.2"/><path d="M3 17.6v2.3M21 17.6v2.3"/><path d="M6.6 11.4V8.7h4.4v2.7"/></svg>숙소</button>
@@ -1057,39 +1308,28 @@ input:focus,textarea:focus,select:focus{outline:none}
     </div>
   </section>
 
-  <!-- ================= MAP ================= -->
-  <section class="page" id="pgMap" hidden>
-    <div class="ph"><h2>지도</h2><span class="sp"></span><span class="cnt" id="mapCnt"></span></div>
-    <div id="map"></div>
-    <div class="map-legend">
-      <span><i style="background:#D6AE94"></i>숙소</span>
-      <span><i style="background:#B4C0CD"></i>출장지</span>
-      <span><i style="background:#D3A480"></i>맛집·카페</span>
-      <span><i style="background:#A9BFAE"></i>관광·쇼핑</span>
-      <span><i style="background:#D9DDE3"></i>공항</span>
-      <span class="dim">핀을 누르면 길찾기</span>
-    </div>
-  </section>
-
   <!-- ================= SHOPPING ================= -->
   <section class="page" id="pgShop" hidden>
     <div class="card gift" id="giftCard">
-      <div class="gift-hd">
+      <div class="gift-hd" id="giftHead" role="button" tabindex="0" aria-expanded="false">
         <img src="./assets/arabman-avatar.png" alt="아랍맨">
         <div class="gw">
           <b>아랍맨의 선물 추천</b>
-          <span id="giftSrc">60초마다 새 추천 · AI 기반</span>
+          <span id="giftSrc">펼치면 60초마다 새 추천</span>
         </div>
-        <span class="gift-timer" id="giftTimer"><i></i><span id="giftLeft">60초</span></span>
+        <span class="gift-timer" id="giftTimer" hidden><i></i><span id="giftLeft">60초</span></span>
+        <button class="gift-toggle" id="giftToggle" aria-label="선물 추천 펼치기">펼쳐보기 ▾</button>
       </div>
-      <div id="giftBody">
-        <div class="gift-item"><div class="gift-wait"><span class="spin"></span>아랍맨이 선물을 고르는 중…</div></div>
+      <div id="giftBodyWrap" hidden>
+        <div id="giftBody">
+          <div class="gift-item"><div class="gift-wait"><span class="spin"></span>아랍맨이 선물을 고르는 중…</div></div>
+        </div>
+        <div class="gift-acts">
+          <button class="btn sm primary" id="giftAdd">＋ 위시리스트에 담기</button>
+          <button class="btn sm ghost" id="giftNext">↻ 다른 추천</button>
+        </div>
+        <div class="gift-foot"><span id="giftMeta">AI가 매번 새 품목을 골라 줘</span></div>
       </div>
-      <div class="gift-acts">
-        <button class="btn sm primary" id="giftAdd">＋ 위시리스트에 담기</button>
-        <button class="btn sm ghost" id="giftNext">↻ 다른 추천</button>
-      </div>
-      <div class="gift-foot"><span id="giftMeta">AI가 매번 새 품목을 골라 줘</span></div>
     </div>
 
     <div class="ph"><h2>두바이 쇼핑 · 선물 체크</h2><span class="sp"></span><button class="mini" id="shopAddTop">+ 품목 추가</button></div>
@@ -1122,9 +1362,9 @@ input:focus,textarea:focus,select:focus{outline:none}
   <!-- ================= COUPLE ================= -->
   <section class="page" id="pgCouple" hidden>
     <div class="ph">
-      <h2>영진 ↔ 건우</h2><span class="sp"></span>
+      <h2>영진 ↔ 건우 연락</h2><span class="sp"></span>
       <div class="chips" style="padding:0">
-        <button class="chip on" data-ctab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6a2 2 0 0 1-2 2H8.4L4.4 20.5V5.6a2 2 0 0 1 2-2h12.1a2 2 0 0 1 2 2Z"/></svg>톡·메모</button>
+        <button class="chip on" data-ctab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6a2 2 0 0 1-2 2H8.4L4.4 20.5V5.6a2 2 0 0 1 2-2h12.1a2 2 0 0 1 2 2Z"/></svg>연락 · 메모</button>
         <button class="chip" data-ctab="album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 8.6h3.4L8.3 6.4h7.4l1.7 2.2h3.4v10.4H3.2Z"/><circle cx="12" cy="13.8" r="3.1"/></svg>사진첩</button>
       </div>
     </div>
@@ -1220,10 +1460,9 @@ input:focus,textarea:focus,select:focus{outline:none}
 <nav class="nav" id="nav">
   <button data-pg="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M9.6 21v-5.7h4.8V21"/></svg></span>홈</button>
   <button data-pg="places"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.4-5.7 6.4-10.6A6.4 6.4 0 0 0 5.6 10.4C5.6 15.3 12 21 12 21Z"/><circle cx="12" cy="10.4" r="2.3"/></svg></span>장소</button>
-  <button data-pg="map"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 7Z"/><path d="M9 4v13M15 7v12.5"/></svg></span>지도</button>
   <button data-pg="shop"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.5H7Z"/><path d="M9.2 8V6.6a2.8 2.8 0 0 1 5.6 0V8"/></svg></span>쇼핑</button>
-  <button data-pg="couple"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m4 7.6 8 5.4 8-5.4"/></svg></span>커플</button>
-  <button data-pg="extra"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="m14.9 9.1-1.9 4-4 1.9 1.9-4z"/></svg></span>생존</button>
+  <button data-pg="couple"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m4 7.6 8 5.4 8-5.4"/></svg></span>연락</button>
+  <button data-pg="extra"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="m14.9 9.1-1.9 4-4 1.9 1.9-4z"/></svg></span>더보기</button>
 </nav>
 
 <!-- ============ place sheet ============ -->
@@ -1316,7 +1555,10 @@ input:focus,textarea:focus,select:focus{outline:none}
       </div>
     </div>
     <div class="field">
-      <label>메모 (구매처 · 품절 대안)</label>
+      <div class="lab-row">
+        <label for="shMemo">메모 (구매처 · 품절 대안)</label>
+        <button type="button" class="ai-mini" id="shAiMemo">✨ AI 추천</button>
+      </div>
       <textarea id="shMemo" placeholder="예: 두바이몰 1층 바테일, 품절이면 공항 면세점" maxlength="400"></textarea>
     </div>
     <div class="field">
@@ -1891,7 +2133,7 @@ function renderMapPins(fit){
       +'<a href="'+link+'" target="_blank" rel="noopener">Google 지도에서 길찾기</a>');
     mk.addTo(layer);
   });
-  $('#mapCnt').textContent=DB.places.length?DB.places.length+'곳 + 공항':'공항 기준';
+  const mc=$('#mapCnt'); if(mc) mc.textContent=DB.places.length?DB.places.length+'곳 + 공항':'공항 기준';
   if(fit){
     if(all.length===1) m.setView([+all[0].lat,+all[0].lng],12);
     else m.fitBounds(all.map(p=>[+p.lat,+p.lng]),{padding:[36,36],maxZoom:13});
@@ -2073,17 +2315,19 @@ function openTaxi(id){
 /* ================= nav ================= */
 function go(page){
   stopPhrase();
-  const map={home:'#pgHome',places:'#pgPlaces',map:'#pgMap',shop:'#pgShop',couple:'#pgCouple',extra:'#pgExtra'};
+  if(page==='map') page='places';            // 지도는 장소 탭에 통합됨
+  const map={home:'#pgHome',places:'#pgPlaces',shop:'#pgShop',couple:'#pgCouple',extra:'#pgExtra'};
   Object.keys(map).forEach(k=>{ const s=$(map[k]); if(s) s.hidden=(k!==page); });
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===page));
-  if(page==='shop'){
+  if(page==='shop' && gift.open){
     if(!gift.tip && !gift.busy) giftFetch();
     else if(Date.now()-(gift.at||0)>60000) giftFetch();
     gift.left=60; giftPaintTimer();
   }
-  if(page==='map'){
+  if(page==='places'){
     if(!mapState.map) initMap();
-    setTimeout(()=>{ try{ mapState.map.invalidateSize(); renderMapPins(true); }catch(e){} },80);
+    setTimeout(()=>{ try{ mapState.map.invalidateSize(); renderMapPins(true); }catch(e){} },120);
+    setTimeout(()=>{ try{ mapState.map && mapState.map.invalidateSize(); }catch(e){} },600);
   }
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -2470,11 +2714,22 @@ const SHOP_CATS={
   '기념품·기타':{e:CI('<rect x="3.6" y="8.6" width="16.8" height="11.8" rx="1.5"/><path d="M3.6 13h16.8M12 8.6v11.8"/><path d="M12 8.6c-1-3-2.4-4.2-4-3.6-1.6.6-1.4 3.4 4 3.6s5.6-2.9 4-3.6c-1.6-.6-3 .6-4 3.6Z"/>'), c:'#A9BFAE', bg:'rgba(169,191,174,.09)', bd:'rgba(169,191,174,.28)'}
 };
 const shopUI={cat:'all', who:'__all', group:!!lsGet('dubai.shopGroup',0), editing:null, done:false, photo:null, file:null, cleared:false};
-function shopCat(c){ return SHOP_CATS[c]||SHOP_CATS['기념품·기타']; }
+const SHOP_CATS_LIGHT={
+  '초콜릿·디저트':{c:'#96652F', bg:'rgba(150,101,47,.10)', bd:'rgba(150,101,47,.26)'},
+  '향수·뷰티':{c:'#8B536F', bg:'rgba(139,83,111,.10)', bd:'rgba(139,83,111,.26)'},
+  '면세점':{c:'#4E6074', bg:'rgba(78,96,116,.10)', bd:'rgba(78,96,116,.26)'},
+  '기념품·기타':{c:'#4F7256', bg:'rgba(79,114,86,.10)', bd:'rgba(79,114,86,.26)'}
+};
+function shopCat(c){
+  const k=SHOP_CATS[c]?c:'기념품·기타';
+  const base=SHOP_CATS[k];
+  const L=(document.documentElement.getAttribute('data-theme')!=='centurion' && SHOP_CATS_LIGHT[k])?SHOP_CATS_LIGHT[k]:base;
+  return {e:base.e, c:L.c, bg:L.bg, bd:L.bd};
+}
 function shopCloud(){ return DB.mode==='cloud' && !DB.shopLocal; }
 
 /* ---- 부탁 주체(requester) 색·필터·묶어보기 ---- */
-const WHO_TONES={
+const WHO_TONES_DARK={
   gold:{c:'#D6AE94', bg:'rgba(214,174,148,.10)', bd:'rgba(214,174,148,.36)'},
   blue:{c:'#A9BED4', bg:'rgba(169,190,212,.10)', bd:'rgba(169,190,212,.36)'},
   sage:{c:'#A9BFAE', bg:'rgba(169,191,174,.10)', bd:'rgba(169,191,174,.36)'},
@@ -2483,6 +2738,16 @@ const WHO_TONES={
   rose:{c:'#C7A9BE', bg:'rgba(199,169,190,.10)', bd:'rgba(199,169,190,.34)'},
   dim:{c:'#7C7C86', bg:'rgba(255,255,255,.045)', bd:'rgba(255,255,255,.13)'}
 };
+const WHO_TONES_LIGHT={
+  gold:{c:'#8F6220', bg:'rgba(181,132,56,.13)', bd:'rgba(181,132,56,.40)'},
+  blue:{c:'#31597D', bg:'rgba(61,94,128,.10)', bd:'rgba(61,94,128,.30)'},
+  sage:{c:'#3C7350', bg:'rgba(60,115,80,.11)', bd:'rgba(60,115,80,.30)'},
+  warm:{c:'#A05C22', bg:'rgba(160,92,34,.11)', bd:'rgba(160,92,34,.30)'},
+  slate:{c:'#4C5968', bg:'rgba(76,89,104,.09)', bd:'rgba(76,89,104,.26)'},
+  rose:{c:'#8C4761', bg:'rgba(140,71,97,.10)', bd:'rgba(140,71,97,.28)'},
+  dim:{c:'#8A8072', bg:'rgba(30,27,22,.05)', bd:'rgba(30,27,22,.14)'}
+};
+function whoPalette(){ return document.documentElement.getAttribute('data-theme')==='centurion'?WHO_TONES_DARK:WHO_TONES_LIGHT; }
 const WHO_RULES=[
   [/영진/, 'gold'],
   [/건우/, 'blue'],
@@ -2495,14 +2760,15 @@ const PERSON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy
 function whoKey(x){ return String(x&&x.requester!=null?x.requester:'').trim(); }
 function whoTone(v){
   const s=String(v==null?'':v).trim();
-  if(!s) return Object.assign({k:'dim', label:'주체 미정'}, WHO_TONES.dim);
+  const P=whoPalette();
+  if(!s) return Object.assign({k:'dim', label:'주체 미정'}, P.dim);
   for(let i=0;i<WHO_RULES.length;i++){
-    if(WHO_RULES[i][0].test(s)){ const k=WHO_RULES[i][1]; return Object.assign({k:k, label:s}, WHO_TONES[k]); }
+    if(WHO_RULES[i][0].test(s)){ const k=WHO_RULES[i][1]; return Object.assign({k:k, label:s}, P[k]); }
   }
   let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
   const pal=['rose','warm','sage','blue','slate','gold'];
   const k=pal[h%pal.length];
-  return Object.assign({k:k, label:s}, WHO_TONES[k]);
+  return Object.assign({k:k, label:s}, P[k]);
 }
 function shopWhoList(){
   const m=new Map();
@@ -2540,13 +2806,17 @@ function shopCard(x){
   const c=shopCat(x.category);
   const req=whoKey(x);
   const w=whoTone(req);
+  const busy=!!shopTipBusy[String(x.id)];
   const aed=x.price_aed==null||x.price_aed===''?null:Number(x.price_aed);
   const qty=Number(x.qty)||1;
   return '<div class="sp '+(x.done?'on':'')+'">'
     +'<button class="bx" data-shoptoggle="'+esc(x.id)+'" aria-label="구매 완료">✓</button>'
     +(x.photo_url?'<img class="pic" src="'+esc(x.photo_url)+'" alt="사진" loading="lazy" data-lb="'+esc(x.photo_url)+'">':'')
     +'<div class="bd">'
-      +(req?'<div class="who"><b style="color:'+w.c+';background:'+w.bg+';border:1px solid '+w.bd+'">'+PERSON_SVG+esc(req)+'</b></div>':'')
+      +'<div class="sh-top">'
+        +(req?'<span class="who"><b style="color:'+w.c+';background:'+w.bg+';border:1px solid '+w.bd+'">'+PERSON_SVG+esc(req)+'</b></span>':'<span class="who-empty"></span>')
+        +'<button class="stpill'+(x.done?' on':'')+'" data-shoptoggle="'+esc(x.id)+'" aria-pressed="'+(x.done?'true':'false')+'" title="黔 눌러 구매 상태 바꾸기">'+(x.done?'✓ 구매완료':'구매예정')+'</button>'
+      +'</div>'
       +'<div class="nm"><span class="tx">'+esc(x.name)+'</span>'
         +'<span class="cat" style="color:'+c.c+';background:'+c.bg+';border:1px solid '+c.bd+'">'+c.e+' '+esc(x.category||'기념품·기타')+'</span></div>'
       +'<div class="meta">'
@@ -2557,6 +2827,7 @@ function shopCard(x){
       +(x.memo?'<div class="memo">'+esc(x.memo)+'</div>':'')
       +'<div class="acts">'
         +'<button class="ia gold" data-shopedit="'+esc(x.id)+'">수정</button>'
+        +'<button class="ia ai" data-shopai="'+esc(x.id)+'"'+(busy?' disabled':'')+'>'+(busy?'찾는 중…':'✨ AI 구매팁')+'</button>'
         +'<button class="ia red" data-shopdel="'+esc(x.id)+'">✕</button>'
       +'</div>'
     +'</div></div>';
@@ -2613,6 +2884,63 @@ function renderShop(){
   }
 }
 
+/* ---- AI 구매 팁 (dubai-ai chat 모드 재사용) ---- */
+const shopTipBusy={};
+function cleanTip(s){
+  let t=String(s||'').replace(/\r/g,'');
+  t=t.split(/\n\s*[•·*\-]\s*/)[0];
+  t=t.split(/\n/)[0];
+  t=t.replace(/^[\s"'“”‘’·\-]+|[\s"'“”‘’]+$/g,'').replace(/\s{2,}/g,' ').trim();
+  if(t.length>110) t=t.slice(0,108).replace(/[,.、·]\s*$/,'')+'…';
+  return t;
+}
+async function aiShopTip(name, category){
+  const q='두바이 쇼핑 품목: '+name+(category?' ('+category+')':'')+'\n'
+    +'두바이에서 이걸 어디서 사면 좋을지 구체적 매장명(두바이몰·몰 오브 에미레이트·공항 T3 면세점·카르푸·스파이스 수크 등)과 한 줄 팁을 한국어 반말 1~2문장, 80자 이내로만 답해줘. 머리말·인사·따옴표 없이 본문만.';
+  let body;
+  try{ const ctx=aiCtx(); body=JSON.stringify({messages:[{role:'user',content:q}], context:{비행:ctx.비행, 환율:ctx.환율, 지금:ctx.지금}}); }
+  catch(e){ body=JSON.stringify({messages:[{role:'user',content:q}]}); }
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const tid=ctrl?setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} },25000):null;
+  try{
+    for(let attempt=0; attempt<2; attempt++){
+      try{
+        const r=await fetch(AI_URL,{method:'POST', headers:sbHeaders({'Content-Type':'application/json'}), body:body, signal:ctrl?ctrl.signal:undefined});
+        const d=await r.json().catch(()=>({}));
+        if(r.ok && d.ok && d.reply) return cleanTip(d.reply);
+        const why=(d&&(d.detail||d.error))?String(d.detail||d.error):('HTTP '+r.status);
+        if(r.status>=500 && attempt===0){ await new Promise(res=>setTimeout(res,900)); continue; }
+        throw new Error(why);
+      }catch(e){
+        if(attempt===0 && !(e && e.name==='AbortError')){ await new Promise(res=>setTimeout(res,900)); continue; }
+        throw e;
+      }
+    }
+    return '';
+  }finally{ if(tid) clearTimeout(tid); }
+}
+async function shopAiMemo(id){
+  const it=(DB.shop||[]).find(x=>String(x.id)===String(id)); if(!it) return false;
+  if(shopTipBusy[String(id)]) return false;
+  shopTipBusy[String(id)]=1; renderShop();
+  let ok=false;
+  try{
+    const memo=await aiShopTip(it.name, it.category);
+    if(!memo) throw new Error('빈 응답');
+    const patch={memo:memo, updated_at:new Date().toISOString()};
+    if(shopCloud()) await sbPatch('dubai_shopping',id,patch);
+    Object.assign(it,patch);
+    if(!shopCloud()) lsSet('dubai.shop',DB.shop);
+    toast('AI 구매팁을 붙였어');
+    ok=true;
+  }catch(e){
+    console.warn(e); toast('구매팁을 못 가져왔어 — 잠시 뒤 다시');
+  }finally{
+    delete shopTipBusy[String(id)]; renderShop();
+  }
+  return ok;
+}
+
 function convShopPrice(){
   const v=parseFloat(($('#shPrice').value||'').replace(/,/g,''));
   $('#shPriceKrw').value=isNaN(v)?'':'₩'+nf(Math.round(v*rate.val));
@@ -2660,6 +2988,7 @@ async function saveShop(){
   const qty=Math.max(1,Math.min(99,parseInt($('#shQty').value,10)||1));
   const btn=$('#shSave'); const label=btn.textContent;
   btn.disabled=true; btn.textContent='저장 중…';
+  let newItem=null;
   try{
     let photo=shopUI.photo;
     if(shopUI.file) photo=await uploadPhoto(await compressImage(shopUI.file),'shop');
@@ -2680,11 +3009,12 @@ async function saveShop(){
       }
       toast('수정했어');
     } else {
-      if(shopCloud()){ const ins=await sbInsert('dubai_shopping',row); DB.shop.push(ins); }
-      else { row.id=localId(DB.shop); row.created_at=new Date().toISOString(); DB.shop.push(row); lsSet('dubai.shop',DB.shop); }
+      if(shopCloud()){ const ins=await sbInsert('dubai_shopping',row); DB.shop.push(ins); newItem=ins; }
+      else { row.id=localId(DB.shop); row.created_at=new Date().toISOString(); DB.shop.push(row); lsSet('dubai.shop',DB.shop); newItem=row; }
       toast('위시리스트에 담았어');
     }
     closeShopSheet(); renderShop();
+    if(newItem && !row.memo) setTimeout(()=>shopAiMemo(newItem.id), 500);
   }catch(e){
     console.warn(e); toast('저장 실패: '+String(e.message||'').slice(0,50));
   }finally{
@@ -2820,7 +3150,22 @@ const GIFT_LOCAL=[
   {item:'세라믹 아랍 컵 · 접시 세트', price_aed:75, where:'알 파히디 전통시장', category:'기념품·기타', tip:'품에 넣기 좋게 포장해 달라고 해.'},
   {item:'캬멜 · 아랍 향신료 세트', price_aed:25, where:'스파이스 수크', category:'기념품·기타', tip:'고기 요리에 한 꼭 옮기면 두바이 온도 나. (냉장고 보관)'}
 ];
-const gift={tip:null, busy:false, seen:[], left:60, at:0, err:'', src:''};
+const gift={tip:null, busy:false, seen:[], left:60, at:0, err:'', src:'', open:false};
+
+function giftSetOpen(open){
+  gift.open=!!open;
+  const wrap=$('#giftBodyWrap'), btn=$('#giftToggle'), head=$('#giftHead'), tm=$('#giftTimer');
+  if(wrap) wrap.hidden=!gift.open;
+  if(btn) btn.textContent=gift.open?'접기 ▴':'펼쳐보기 ▾';
+  if(head) head.setAttribute('aria-expanded',gift.open?'true':'false');
+  if(tm) tm.hidden=!gift.open;
+  if(gift.open){
+    gift.left=60; giftPaintTimer();
+    giftRender();
+    if(!gift.tip && !gift.busy) giftFetch(true);
+    else if(Date.now()-(gift.at||0)>60000) giftFetch(true);
+  }
+}
 
 function giftPaintTimer(){
   const el=$('#giftLeft'); if(!el) return;
@@ -2848,7 +3193,7 @@ function giftRender(){
   $('#giftMeta').textContent = (gift.err&&t)
     ? ('방금 못 불러왔어 — '+gift.err)
     : ('AI가 매번 새 품목을 골라 줘'+(gift.src?' · '+gift.src:''));
-  $('#giftSrc').textContent = gift.busy?'아랍맨이 새로 고르는 중…':'60초마다 새 추천 · AI 기반';
+  $('#giftSrc').textContent = gift.busy?'아랍맨이 새로 고르는 중…':(gift.open?'60초마다 새 추천 · AI 기반':'펼치면 60초마다 새 추천');
   giftPaintTimer();
 }
 async function giftFetch(force){
@@ -2883,6 +3228,7 @@ async function giftFetch(force){
   }
 }
 function giftTick(){
+  if(!gift.open) return;                                // 점힌 카드는 돌지 않음
   if(!$('#pgShop')||$('#pgShop').hidden) return;         // 다른 탭에선 쉼
   if(document.visibilityState!=='visible') return;       // 화면 꺼지면 쉼
   if(gift.busy){ giftPaintTimer(); return; }
@@ -2922,25 +3268,58 @@ function bindShop(){
   $('#giftAdd').onclick=addGiftToShop;
   $('#giftNext').onclick=()=>{ if(gift.busy) return; gift.left=60; giftFetch(true); };
   $('#shopGroupBtn').onclick=()=>{ if(!(DB.shop||[]).length) return; shopUI.group=!shopUI.group; lsSet('dubai.shopGroup',shopUI.group?1:0); renderShop(); };
+  $('#shAiMemo').onclick=async()=>{
+    const nm=$('#shName').value.trim();
+    if(!nm){ toast('품목명을 먼저 넣어 줘'); $('#shName').focus(); return; }
+    const catEl=$('#shCat .on'); const cat=catEl?catEl.dataset.scat:'기념품·기타';
+    const b=$('#shAiMemo'); const lb=b.textContent;
+    b.disabled=true; b.textContent='찾는 중…';
+    try{ const t=await aiShopTip(nm,cat); if(t){ $('#shMemo').value=t; } else { toast('팁을 못 가져왔어'); } }
+    catch(e){ toast('팁을 못 가져왔어 — 잠시 뒤 다시'); }
+    finally{ b.disabled=false; b.textContent=lb; }
+  };
+  /* 아랍맨 선물 추천 — 기본 접힘 */
+  const giftToggle=()=>giftSetOpen(!gift.open);
+  $('#giftToggle').onclick=(e)=>{ e.stopPropagation(); giftToggle(); };
+  $('#giftHead').onclick=giftToggle;
+  $('#giftHead').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); giftToggle(); } });
+  /* 테마 전환 */
+  $('#themeBtn').onclick=()=>{
+    applyTheme(document.documentElement.getAttribute('data-theme')==='centurion'?'boarding':'centurion');
+  };
   document.body.addEventListener('click',e=>{
     const st=e.target.closest('[data-shoptoggle]'); if(st){ toggleShop(st.dataset.shoptoggle); return; }
     const se=e.target.closest('[data-shopedit]'); if(se){ const it=(DB.shop||[]).find(x=>String(x.id)===se.dataset.shopedit); if(it) openShopSheet(it); return; }
     const sd=e.target.closest('[data-shopdel]'); if(sd){ delShop(sd.dataset.shopdel); return; }
     const sr=e.target.closest('[data-sreq]'); if(sr){ $('#shReq').value=sr.dataset.sreq; return; }
+    const sa=e.target.closest('[data-shopai]'); if(sa){ shopAiMemo(sa.dataset.shopai); return; }
     const wc=e.target.closest('[data-shwho]'); if(wc){ shopUI.who=wc.dataset.shwho; renderShop(); return; }
     const chip=e.target.closest('#shopFilters .chip'); if(chip){ $$('#shopFilters .chip').forEach(c=>c.classList.toggle('on',c===chip)); shopUI.cat=chip.dataset.scat; renderShop(); return; }
   });
 }
 
+/* ================= theme ================= */
+function applyTheme(t){
+  const th=(t==='centurion')?'centurion':'boarding';
+  document.documentElement.setAttribute('data-theme',th);
+  try{ localStorage.setItem('dubai.theme',th); }catch(e){}
+  const lb=$('#themeLbl'); if(lb) lb.textContent=(th==='centurion')?'센츄리온':'보딩패스';
+  const mc=document.querySelector('meta[name="theme-color"]');
+  if(mc) mc.setAttribute('content', th==='centurion'?'#09090B':'#F7F4EC');
+  try{ if(typeof renderShop==='function') renderShop(); }catch(e){}
+  try{ if(typeof giftRender==='function' && gift.open) giftRender(); }catch(e){}
+  try{ if(mapState.map) mapState.map.invalidateSize(); }catch(e){}
+}
+
 /* ================= boot ================= */
 function boot(){
+  applyTheme(document.documentElement.getAttribute('data-theme'));
   $('#heroSteps').innerHTML=buildSteps();
   $('#heroSteps').style.gridTemplateColumns='repeat(2,1fr)';
   tickClock(); setInterval(tickClock,1000);
   loadWho(); renderPhrases(); bind(); bindShop(); aiBind(); warmVoices(); bindTranslator();
   loadWeather(); loadRate();
   initDB();
-  setTimeout(()=>{ giftFetch(true); },1500);
   setInterval(giftTick,1000);
   setInterval(()=>{ if(document.visibilityState==='visible') refreshAll(false); },20000);
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') refreshAll(false); });
