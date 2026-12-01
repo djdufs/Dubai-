@@ -1545,11 +1545,11 @@ html[data-theme="boarding"] .grp{border-color:rgba(30,27,22,.09)}
     </div>
     <div class="field">
       <label>부탁한 사람 · 드릴 사람</label>
-      <input id="shReq" placeholder="예: 영진 부탁 / 가족 선물 / 지인·팀장님" maxlength="30">
+      <input id="shReq" placeholder="예: 영진 부탁 / 춘천형님 / 팀장님" maxlength="30">
       <div class="quick" style="margin-top:7px">
         <button data-sreq="영진 부탁">영진 부탁</button>
         <button data-sreq="건우 픽">건우 픽</button>
-        <button data-sreq="가족 선물">가족 선물</button>
+        <button data-sreq="춘천형님">춘천형님</button>
         <button data-sreq="지인·회사">지인·회사</button>
         <button data-sreq="공용">공용</button>
       </div>
@@ -2751,11 +2751,11 @@ function whoPalette(){ return document.documentElement.getAttribute('data-theme'
 const WHO_RULES=[
   [/영진/, 'gold'],
   [/건우/, 'blue'],
-  [/가족|엄마|아빠|부모|어머니|아버지|동생|형제|형님|누나|언니|오빠|할머니|할아버지|친척|조카/, 'sage'],
+  [/춘천형님|엄마|아빠|부모|어머니|아버지|동생|형제|형님|누나|언니|오빠|할머니|할아버지|친척|조카/, 'sage'],
   [/지인|회사|동료|직장|팀|친구|선배|후배|사장|과장|대리|거래처|업체/, 'warm'],
   [/공용|공통|공동|함께|우리|둘 다/, 'slate']
 ];
-const WHO_PRESET=['영진 부탁','건우 픽','가족 선물','지인·회사','공용'];
+const WHO_PRESET=['영진 부탁','건우 픽','춘천형님','지인·회사','공용'];
 const PERSON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.3"/><path d="M5.6 20a6.4 6.4 0 0 1 12.8 0"/></svg>';
 function whoKey(x){ return String(x&&x.requester!=null?x.requester:'').trim(); }
 function whoTone(v){
