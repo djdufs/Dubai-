@@ -10,6 +10,7 @@
 </style>
 </head>
 <body>
-<iframe id="pv" src="./index.html" title="preview"></iframe>
+<iframe id="pv" title="preview"></iframe>
+<script>document.getElementById('pv').src = './index.html?cb=' + Date.now();</script>
 </body>
 </html>
