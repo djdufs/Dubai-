@@ -102,6 +102,8 @@
 | `screenshots/33-arabian-shop-gift.png` | 쇼핑 탭 — 아랍맨 선물 추천 펼침(60초·AI 추천) |
 | `screenshots/34-arabian-contact.png` | 연락 탭 — 영진 ↔ 건우 톡 |
 | `screenshots/35-arabian-extra.png` | 더보기 — 환율 계산기·생존 카드 |
+| `screenshots/36-shop-badge-fixed.png` | 쇼핑 탭 390×844 — 부탁 배지 이중 캡슐 수정 후(헤더 `.who` 스타일 초기화) |
+| `screenshots/37-shop-badge-card-fixed.png` | 쇼핑 카드 단독 — `영진 부탁` 단일 캡슐 배지·상태 토글 |
 
 ## 수정·배포
 ```bash
