@@ -6,13 +6,15 @@
 - **사이트**: https://djdufs.github.io/Dubai-/
 - 정적 `index.html` 한 장 + PWA(`manifest.json`, `sw.js`, 아이콘)
 
-## 디자인 — Emirates Boarding Pass (기본) / Centurion Black (선택)
-- **기본 테마는 밝은 에미레이트 보딩패스**: 크림 아이보리 바탕(`--bg #F7F4EC`)·화이트 카드(`#FFFFFF`)·샴페인 골드(`#B58438`)·버건디(`#8A2835`) 포인트, 보더 `#DFD6C3`.
-- 홈 히어로는 실제 탑승권 모양: 버건디 상단 띠(`KE 5951 · SEOUL → DUBAI`), `ICN ↔ DXB` 세리프 대형 코드 + 비행기 SVG, 가운데 점선 절취선 + 양옆 반원 펀칭 노치, 하단 스텁(`PASSENGER KO GEONWOO`·`05 DEC`·`23:40`·바코드).
-- 쇼핑 카드는 **수하물 태그** 느낌 — 체크박스와 본문 사이 세로 점선, 최상단에 부탁 주체 배지.
-- 헤더의 `보딩패스 / 센츄리온` 칩으로 테마를 바꾼다(`localStorage: dubai.theme`, 첫 진입 기본값 `boarding`). `<html data-theme="boarding|centurion">` 속성 하나로 갈리고, 라이트 테마는 파일 하단 `EMIRATES BOARDING PASS · LIGHT THEME` 블록에서 변수·컴포넌트를 덮어쓴다.
-- **센츄리온 블랙 테마도 그대로 유지**: 매트 블랙(`#09090B`) + 로즈골드(`#D6AE94`)·티타늄 실버, `CENTURION BRIEF` / `PRIVATE MEMBER DESK` 헤더. 어두운 지도 타일은 두 테마 공통이라 팝업·컨트롤만 라이트에서 밝게 바꾼다.
-- 서체는 **Pretendard**(본문) + **Cormorant Garamond**(탑승권 코드·D-Day 등 영문/숫자 악센트), 숫자는 `tabular-nums`.
+## 디자인 — Arabian Charcoal & Champagne Gold (단일 테마)
+- 차콜 다크 바탕(`--bg #141416`)·카드(`#1E1E22`)·보조면(`#26262C`), 기본 보더 `#35332E`, 골드 헤어라인 `#5C4A2E`, 샴페인 골드 포인트 `#E3BA76`. 글씨는 `#F6F4EF / #D6D1C7 / #9C968B`.
+- **서체는 Pretendard · Noto Sans KR 계열 산세리프 하나로 통일**(Cormorant Garamond 세리프·모노스페이스 제거). 숫자는 `tabular-nums`만 사용.
+- **헤더**: 최상단에 아라베스크 다이아몬드 문양 띠(`#2B261E`, SVG repeat-x) + 아래 샴페인 골드 헤어라인. 브랜드는 `DXB · ARABIAN BRIEF`, 아이브로 `ARABIAN DESK · DXB`.
+- **홈 항공편 카드**: 보딩패스 반원 노치·바코드 스텁·버건디 띠를 걷어내고 이중 골드 헤어라인 테두리(안쪽 1px `#2B261E` 인셋) + `KE5951 · D-n` 알약 배지 + `ICN — 10h 25m — DXB` 모던 고딕 레이아웃.
+- **쇼핑 카드**: 수하물 태그 세로 점선 제거, 라운드 카드(`border:1px solid #5C4A2E`, 구매 완료 시 `#35332E`로 가라앉음). 주체 배지는 다크 대비용 소프트 틴트 배경 + 밝은 글씨(영진 부탁 `#F0CA86 / #2B2316 / #6B542E`).
+- 완료 상태 그린은 `#4ADE80` 글씨 · `#12291C` 배경 · `#1E5E3A` 보더. 지도(Leaflet)는 `#1E1E22` 배경·`#F6F4EF` 글씨·`#5C4A2E` 보더로 다크에 맞춤.
+- **테마는 아라비안 하나로 고정** — 이전 `boarding`/`centurion` 값이 `localStorage`에 남아 있어도 첫 진입부터 아라비안으로 뜬다(헤더 테마 전환 버튼 제거).
+- 스태킹: Leaflet 내부 z-index(400~1000)가 모달 위로 새지 않도록 `#map`·`.leaflet-container`·`.mapcard`에 `position:relative; isolation:isolate`를 주고, `.sheet` 2000 · `.toast` 2100 · `.lb` 2200으로 올렸다.
 
 ## 항공
 | 구분 | 편명 | 출발 | 도착 | 기재 |
@@ -94,6 +96,12 @@
 | `screenshots/27-boardingpass-places-map.png` | 장소 탭에 통합된 지도(핀·범례·필터·목록) |
 | `screenshots/28-boardingpass-contact.png` | 연락 탭(구 커플) — `연락 · 메모` 톡 |
 | `screenshots/29-centurion-home-bpv7.png` | 센츄리온 테마 홈 — 같은 탑승권 히어로(다크 버전) |
+| `screenshots/30-arabian-home.png` | **아라비안 차콜 테마** 홈 — 아라베스크 띠·이중 골드 테두리·`KE5951 · D-4`·ICN—10h25m—DXB |
+| `screenshots/31-arabian-places-map.png` | 장소 탭 — 다크 지도·골드 헤어라인 범례 |
+| `screenshots/32-arabian-place-sheet-over-map.png` | `+ 장소 추가` 시트가 지도 **위로** 올라온 상태(z-index 수정 검증) |
+| `screenshots/33-arabian-shop-gift.png` | 쇼핑 탭 — 아랍맨 선물 추천 펼침(60초·AI 추천) |
+| `screenshots/34-arabian-contact.png` | 연락 탭 — 영진 ↔ 건우 톡 |
+| `screenshots/35-arabian-extra.png` | 더보기 — 환율 계산기·생존 카드 |
 
 ## 수정·배포
 ```bash
