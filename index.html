@@ -909,7 +909,7 @@ input:focus,textarea:focus,select:focus{outline:none}
 .wchip small{font-size:9.5px; font-weight:600; opacity:.55; font-variant-numeric:tabular-nums}
 .wchip.on{color:var(--gold); border-color:var(--goldline); background:rgba(227,186,118,.10)}
 .wchip.on small{opacity:.85}
-.sp .who{display:flex; align-items:center; gap:5px; margin-bottom:5px}
+.sp .who{display:flex; align-items:center; gap:5px; margin-bottom:5px; background:none; border:0; padding:0; border-radius:0; max-width:none}
 .sp .who b{display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:700; letter-spacing:.3px; line-height:1; padding:3px 8px; border-radius:999px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .sp .who b svg{width:10px; height:10px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; opacity:.9}
 .sp.on .who b{opacity:.75}
@@ -2657,7 +2657,7 @@ function shopCard(x){
     +'<div class="bd">'
       +'<div class="sh-top">'
         +(req?'<span class="who"><b style="color:'+w.c+';background:'+w.bg+';border:1px solid '+w.bd+'">'+PERSON_SVG+esc(req)+'</b></span>':'<span class="who-empty"></span>')
-        +'<button class="stpill'+(x.done?' on':'')+'" data-shoptoggle="'+esc(x.id)+'" aria-pressed="'+(x.done?'true':'false')+'" title="黔 눌러 구매 상태 바꾸기">'+(x.done?'✓ 구매완료':'구매예정')+'</button>'
+        +'<button class="stpill'+(x.done?' on':'')+'" data-shoptoggle="'+esc(x.id)+'" aria-pressed="'+(x.done?'true':'false')+'" title="눌러 구매 상태 바꾸기">'+(x.done?'✓ 구매완료':'구매예정')+'</button>'
       +'</div>'
       +'<div class="nm"><span class="tx">'+esc(x.name)+'</span>'
         +'<span class="cat" style="color:'+c.c+';background:'+c.bg+';border:1px solid '+c.bd+'">'+c.e+' '+esc(x.category||'기념품·기타')+'</span></div>'
