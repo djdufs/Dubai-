@@ -2,10 +2,13 @@
 // GEMINI_API_KEY는 Supabase Secret에만 있고 이 코드/저장소에는 절대 넣지 않는다.
 // 배포: Supabase Management API POST /v1/projects/{ref}/functions (또는 supabase functions deploy dubai-ai --no-verify-jwt)
 //
-// mode 생략     : 아랍맨 상담 채팅 (기존 동작 그대로)
-// mode:'translate': 실시간 번역기 — JSON 한 개만 반환
+// mode 생략     : 아랍맨 상담 채팅 — gemini-4-hydrogen(1순위) + Google Search Grounding
+// mode:'translate': 실시간 번역기 — JSON 한 개만 반환 (grounding 없음: JSON 순도 유지)
 // mode:'tts'    : 아랍어 문장 → 오디오(base64). 기기 음성팩 없이 재생되도록 서버에서 생성.
-// mode:'gift_tip': 아랍맨 선물 추천 한 건 — JSON 한 개만 반환(쇼핑 보드 60초 갱신용).
+// mode:'gift_tip': 아랍맨 선물 추천 한 건 — JSON 한 개만 반환(쇼핑 보드 60초 갱신용, grounding 없음).
+//
+// 모델 체인: gemini-4-hydrogen → 3.8-flash → 3.6-flash → 3.5-flash-lite → 3.1-flash-lite
+// 503(과부하)·429(쿼터) 모델은 회로차단기로 잠시 건너뛰고, generationConfig가 400이면 더 단순한 설정으로 물러난다.
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
