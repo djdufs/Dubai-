@@ -14,10 +14,38 @@ const CORS = {
   'Access-Control-Max-Age': '86400'
 };
 
-const PRIMARY_MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-3.1-flash-lite';
-const FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+const PRIMARY_MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-4-hydrogen';
+const FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const MODEL_TIMEOUT_MS = 12000;   // 모델 한 번 시도 상한 — 느린 모델이 전체를 붙잡지 않게
 const HEDGE_MS = 3500;            // 1순위가 이만큼 안 답하면 다음 모델도 동시에 출발
+
+// Google Search Grounding — chat 모드에서만 켠다(translate·gift_tip은 JSON 전용이라 도구를 붙이지 않는다).
+// 무료 티어 키는 grounding 쿼터가 없어 429가 나므로, 그때는 도구를 떼고 같은 모델로 다시 시도하고
+// 6시간 동안 grounding을 꺼 둔다(유료 전환되면 자동으로 다시 켜진다).
+const GROUNDING_TTL_MS = 6 * 3600 * 1000;
+let GROUNDING_OFF_UNTIL = 0;
+
+// 모델 회로차단기 — 503(과부하)·일일 쿼터 소진(429)을 만난 모델은 한동안 건너뛴다.
+const MODEL_COOL = new Map<string, { until: number; why: string }>();
+function modelCooling(m: string): boolean {
+  const c = MODEL_COOL.get(m);
+  if (!c) return false;
+  if (c.until <= Date.now()) {
+    MODEL_COOL.delete(m);
+    return false;
+  }
+  return true;
+}
+function coolModel(m: string, status: number, msg: string) {
+  if (status === 503) MODEL_COOL.set(m, { until: Date.now() + 3 * 60 * 1000, why: 'overloaded' });
+  else if (status === 429) {
+    // "retry in 18h" 같은 안내에서 초를 뽑아 쓰되 최대 1시간까지만
+    const mm = /retry in (\d+)h(\d+)m/i.exec(msg) || /retryDelay\D+(\d+)s/i.exec(msg);
+    let ms = 30 * 60 * 1000;
+    if (mm) ms = mm[2] !== undefined ? (Number(mm[1]) * 3600 + Number(mm[2]) * 60) * 1000 : Number(mm[1]) * 1000;
+    MODEL_COOL.set(m, { until: Date.now() + Math.min(Math.max(ms, 60 * 1000), 3600 * 1000), why: 'quota' });
+  }
+}
 
 // TTS: 파일을 바로 주는 모델(audio/wav) 우선, 안 되면 PCM(래핑) → 마지막엔 구글 번역 음성(MP3)
 const TTS_MODELS = [
@@ -159,7 +187,7 @@ async function handleGiftTip(payload: any, key: string) {
     key,
     systemPrompt,
     [{ role: 'user', parts: [{ text: '두바이 선물 하나만 새로 추천해줘. JSON만.' }] }],
-    { temperature: 1.05, maxTokens: 400 }
+    { temperature: 1.05, maxTokens: 400, grounding: false }
   );
   if (!out.ok) return json({ ok: false, error: out.error, detail: out.detail, tried: out.tried }, 502);
   const tip = normalizeTip(parseLooseJson(out.reply));
@@ -179,44 +207,89 @@ function toGeminiContents(messages: Msg[]) {
   return list;
 }
 
+type CallOpts = { temperature?: number; maxTokens?: number; signal?: AbortSignal; grounding?: boolean };
+
+const SAFETY = [
+  { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
+  { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
+  { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
+  { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' }
+];
+
+/**
+ * generationConfig 호환성 캐스케이드.
+ * 4세대/3.6+ 모델은 temperature·topP·thinkingConfig 일부가 빠지거나 이름이 달라 400이 날 수 있어
+ * 가장 풍부한 설정 → 사고 설정 제거 → 최소 설정 순으로만 물러난다(400일 때만).
+ */
+function genConfig(tier: number, opts: CallOpts) {
+  const max = opts.maxTokens ?? 1024;
+  if (tier === 0) {
+    return { temperature: opts.temperature ?? 0.75, topP: 0.95, maxOutputTokens: max, thinkingConfig: { thinkingBudget: 0 } };
+  }
+  if (tier === 1) return { temperature: opts.temperature ?? 0.75, topP: 0.95, maxOutputTokens: max };
+  return { maxOutputTokens: max };
+}
+
+function errMsg(data: any): string {
+  return String(data?.error?.message || data?.raw || '');
+}
+
 async function callGemini(
   model: string,
   key: string,
   systemPrompt: string,
   contents: unknown,
-  opts: { temperature?: number; maxTokens?: number; signal?: AbortSignal } = {}
+  opts: CallOpts = {}
 ) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-  const body = {
-    system_instruction: { parts: [{ text: systemPrompt }] },
-    contents,
-    generationConfig: {
-      temperature: opts.temperature ?? 0.75,
-      topP: 0.95,
-      maxOutputTokens: opts.maxTokens ?? 1024,
-      thinkingConfig: { thinkingBudget: 0 }
-    },
-    safetySettings: [
-      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' }
-    ]
-  };
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify(body),
-    signal: opts.signal
-  });
-  const text = await r.text();
-  let data: any = null;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    data = { raw: text.slice(0, 500) };
+  const wantGrounding = !!opts.grounding && Date.now() >= GROUNDING_OFF_UNTIL;
+  let grounding = wantGrounding;
+  let groundingRejected = false;
+  let last: { status: number; data: any; grounding?: boolean } = { status: 0, data: null };
+
+  for (let tier = 0; tier < 3; tier++) {
+    const body: any = {
+      system_instruction: { parts: [{ text: systemPrompt }] },
+      contents,
+      generationConfig: genConfig(tier, opts),
+      safetySettings: SAFETY
+    };
+    if (grounding) body.tools = [{ google_search: {} }];
+
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body),
+      signal: opts.signal
+    });
+    const text = await r.text();
+    let data: any = null;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { raw: text.slice(0, 500) };
+    }
+    last = { status: r.status, data, grounding };
+    if (r.status === 200) {
+      if (groundingRejected) GROUNDING_OFF_UNTIL = Date.now() + GROUNDING_TTL_MS;
+      return last;
+    }
+
+    const msg = errMsg(data);
+    if (r.status === 400) {
+      if (/api key/i.test(msg)) return last; // 설정 문제가 아니다
+      continue;                              // 더 단순한 generationConfig로 재시도
+    }
+    if (r.status === 429 && grounding) {
+      // grounding 쿼터 문제일 수 있으니 도구를 떼고 같은 설정으로 한 번 더. 성공하면 grounding만 꺼 둔다.
+      grounding = false;
+      groundingRejected = true;
+      tier--;
+      continue;
+    }
+    return last;
   }
-  return { status: r.status, data };
+  return last;
 }
 
 function extractText(data: any): string {
@@ -225,14 +298,28 @@ function extractText(data: any): string {
   return parts.map((p: any) => (typeof p?.text === 'string' ? p.text : '')).join('').trim();
 }
 
+/** grounding을 썼을 때 참고한 웹 출처(제목/주소)만 짧게 추린다 */
+function extractSources(data: any): string[] {
+  const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+  const out: string[] = [];
+  for (const c of chunks) {
+    const w = c?.web;
+    const t = String(w?.title || w?.uri || '').trim();
+    if (t && !out.includes(t)) out.push(clip(t, 120));
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
 /** 채팅/번역 공통 — 모델 폴백 체인 (1순위가 느리면 다음 모델을 앞당겨 함께 출발) */
 async function runText(
   key: string,
   systemPrompt: string,
   contents: unknown,
-  opts: { temperature?: number; maxTokens?: number } = {}
+  opts: CallOpts = {}
 ) {
-  const models = [PRIMARY_MODEL, ...FALLBACK_MODELS.filter((m) => m !== PRIMARY_MODEL)];
+  const all = [PRIMARY_MODEL, ...FALLBACK_MODELS.filter((m) => m !== PRIMARY_MODEL)];
+  const models = all.filter((m) => !modelCooling(m));
   const tried: string[] = [];
   const controllers: AbortController[] = [];
 
@@ -242,6 +329,8 @@ async function runText(
     let launched = 0;
     let settled = 0;
     let lastErr = '';
+    let lastStatus = 0;
+    let usedGrounding = false;
     const startedAt = Date.now();
 
     const finish = (v: any) => {
@@ -254,6 +343,11 @@ async function runText(
       }
       resolve(v);
     };
+
+    if (!models.length) {
+      finish({ ok: false, error: 'all_models_cooling', detail: all.map((m) => `${m}:${MODEL_COOL.get(m)?.why || ''}`).join(' '), tried });
+      return;
+    }
 
     const launch = () => {
       if (done || next >= models.length) return;
@@ -273,16 +367,24 @@ async function runText(
           if (done) return;
           const reply = res.status === 200 ? extractText(res.data) : '';
           if (reply) {
-            finish({ ok: true, reply, model: res.data?.modelVersion || model, usage: res.data?.usageMetadata || null, ms: Date.now() - t0, total_ms: Date.now() - startedAt, tried });
+            usedGrounding = !!res.grounding;
+            MODEL_COOL.delete(model);
+            finish({
+              ok: true, reply, model: res.data?.modelVersion || model,
+              grounding: usedGrounding, sources: extractSources(res.data),
+              usage: res.data?.usageMetadata || null, ms: Date.now() - t0, total_ms: Date.now() - startedAt, tried
+            });
             return;
           }
+          lastStatus = res.status;
           lastErr = res.status === 200
             ? `empty_candidate:${JSON.stringify(res.data?.candidates?.[0]?.finishReason || '')}`
-            : `http_${res.status}:${clip(res.data?.error?.message || '', 200)}`;
+            : `http_${res.status}:${clip(errMsg(res.data), 200)}`;
+          if (res.status === 503 || res.status === 429) coolModel(model, res.status, errMsg(res.data));
           settled++;
           launch();
           if (!done && settled >= launched && next >= models.length) {
-            finish({ ok: false, error: 'upstream_failed', detail: lastErr, tried });
+            finish({ ok: false, error: 'upstream_failed', detail: lastErr, tried, status: lastStatus });
           }
         })
         .catch((e) => {
@@ -291,7 +393,7 @@ async function runText(
           settled++;
           launch();
           if (!done && settled >= launched && next >= models.length) {
-            finish({ ok: false, error: 'upstream_failed', detail: lastErr, tried });
+            finish({ ok: false, error: 'upstream_failed', detail: lastErr, tried, status: lastStatus });
           }
         })
         .finally(() => clearTimeout(killer));
@@ -502,7 +604,8 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method === 'GET') {
     return json({
-      ok: true, fn: 'dubai-ai', model: PRIMARY_MODEL,
+      ok: true, fn: 'dubai-ai', model: PRIMARY_MODEL, fallbacks: FALLBACK_MODELS,
+      grounding: { mode: 'chat', enabled: Date.now() >= GROUNDING_OFF_UNTIL },
       modes: ['chat', 'translate', 'tts', 'gift_tip'], tts: { models: TTS_MODELS, voice: TTS_VOICE, fallback: 'google-translate-tts' },
       hint: 'POST {messages, context} | {mode:"translate",messages} | {mode:"tts",text} | {mode:"gift_tip",seen,wishlist}'
     });
@@ -530,13 +633,14 @@ Deno.serve(async (req: Request) => {
   if (!contents.length) return json({ ok: false, error: 'no_messages' }, 400);
 
   if (mode === 'translate') {
-    const out = await runText(key, TRANSLATE_SYSTEM_PROMPT, contents, { temperature: 0.2, maxTokens: 400 });
+    const out = await runText(key, TRANSLATE_SYSTEM_PROMPT, contents, { temperature: 0.2, maxTokens: 400, grounding: false });
     if (!out.ok) return json({ ok: false, error: out.error, detail: out.detail, tried: out.tried }, 502);
     return json({ ok: true, mode: 'translate', reply: out.reply, model: out.model, usage: out.usage, ms: out.ms });
   }
 
+  // 아랍맨 상담(chat): 실시간 구글 검색 grounding을 켠다. 키가 grounding 쿼터를 안 주면 같은 모델로 도구 없이 답한다.
   const systemPrompt = buildSystemPrompt(payload.context);
-  const out = await runText(key, systemPrompt, contents);
+  const out = await runText(key, systemPrompt, contents, { grounding: true });
   if (!out.ok) return json({ ok: false, error: out.error, detail: out.detail, tried: out.tried }, 502);
-  return json({ ok: true, reply: out.reply, model: out.model, usage: out.usage, ms: out.ms });
+  return json({ ok: true, reply: out.reply, model: out.model, grounding: out.grounding, sources: out.sources, usage: out.usage, ms: out.ms });
 });
