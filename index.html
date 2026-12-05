@@ -2939,7 +2939,7 @@ function aiCtx(){
     구분:p.category, 이름:p.name, 주소:p.address||'', 시간:whenText(p.start_at,p.end_at)||'',
     메모:p.memo||'', 예약번호:p.booking_ref||''
   }));
-  const undone=(DB.ck||[]).filter(x=>!x.done).map(x=>x.label);
+  const undone=(DB.ck||[]).filter(x=>!x.done).map(x=>({그룹:ckGroupOf(x), 항목:ckText(x)}));
   const notes=(DB.notes||[]).slice(-3).map(n=>({작성자:n.author, 내용:(n.body||'').slice(0,80)}));
   return {
     지금:{ 한국:fmtKD.format(now)+' '+fmtK.format(now)+' (KST)', 두바이:fmtGD.format(now)+' '+fmtG.format(now)+' (GST)', 시차:'한국이 두바이보다 5시간 빠름' },
