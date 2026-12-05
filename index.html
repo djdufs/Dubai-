@@ -712,6 +712,14 @@ body.sheet-open .fab, body.sheet-open .fab-bub{display:none !important}
 .ck-row.on .ck-box{background:var(--green); border-color:var(--green); color:#0B2317}
 .ck-row .ckl{font-size:12.5px; letter-spacing:-.1px}
 .ck-add input{height:36px; border-radius:8px; background:rgba(255,255,255,.03); border:1px solid var(--hair); font-size:12.5px}
+/* 체크리스트 위탁·기내 구분 */
+.ck-gh{display:flex; align-items:center; gap:6px; padding:1px 2px 7px; font-size:12.5px}
+.ck-gh .ck-gi{font-size:14px; line-height:1; opacity:.95}
+.ck-gh b{font-size:12.5px; font-weight:700; letter-spacing:-.1px; color:var(--ink)}
+.ck-gh .ck-gs{font-size:9px; font-weight:600; letter-spacing:.4px; color:var(--ink3);
+  border:1px solid var(--hair); border-radius:999px; padding:1px 6px}
+.ck-gh .ck-gc{margin-left:auto; font-size:10.5px; font-weight:800; color:var(--gold); font-variant-numeric:tabular-nums}
+.ck-none{font-size:11.5px; color:var(--ink3); padding:0 2px 7px}
 
 /* ---------- chips / places ---------- */
 .chip{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; letter-spacing:.1px;
@@ -1121,11 +1129,11 @@ input:focus,textarea:focus,select:focus{outline:none}
     <div class="ph"><h2>출장 준비물</h2><span class="sp"></span><span class="cnt" id="ckCnt">0/0</span></div>
     <div class="card tight">
       <div class="ck-prog"><div class="bar"><i id="ckBar"></i></div></div>
-      <div class="ck" id="ckList"></div>
-      <div class="ck-add">
-        <input id="ckInput" placeholder="준비물 추가 (예: 명함)" maxlength="40">
-        <button class="mini" id="ckAdd">추가</button>
-      </div>
+      <div class="ck" id="ckListCarry"></div>
+      <div class="ck-add"><input id="ckInCarry" placeholder="캐리어에 추가 (예: 우비)" maxlength="36" autocomplete="off"><button class="mini" id="ckAddCarry">추가</button></div>
+      <div class="ck" id="ckListBag" style="margin-top:18px"></div>
+      <div class="ck-add"><input id="ckInBag" placeholder="백팩에 추가 (예: 넥밴드)" maxlength="36" autocomplete="off"><button class="mini" id="ckAddBag">추가</button></div>
+      <div class="ck" id="ckListMisc" style="margin-top:18px" hidden></div>
     </div>
 
     <div class="ph"><h2>숙소 · 출장지</h2><span class="sp"></span><button class="mini" data-goto="places">전체 보기</button></div>
@@ -1543,12 +1551,28 @@ const RECS=[
   {name:'이븐 바투타 몰', addr:'Ibn Battuta Mall, Sheikh Zayed Rd', lat:25.0447, lng:55.1185, cat:'관광'}
 ];
 
+/* 체크리스트는 [캐리어]/[백팩] 접두어로 위탁·기내를 구분한다 (DB 컬럼 추가 없이 두 사람 기기에서 공유) */
 const CK_DEFAULT=[
-  ['여권 (잔여 6개월 이상)',true],['두바이 무비자 입국 확인',true],['항공권 e-티켓 출력/저장',true],
-  ['숙소 예약 확인서',false],['여행자보험 가입',false],['eSIM 또는 로밍 준비',false],
-  ['G형(영국식) 멀티 어댑터',false],['보조배터리·충전기',false],['상비약(소화제·해열제·밴드)',false],
-  ['출장 정장·셔츠·구두',false],['선크림·선글라스·모자',false],['얇은 겉옷(실내 에어컨)',false],
-  ['명함·회사 소개자료',false],['AED 현금 100~200',false],['보조 신발·양말 여유분',false]
+  ['[백팩] 여권 (유효기간 6개월↑)',false],['[백팩] 두바이 무비자 입국 확인',false],
+  ['[백팩] 항공권 e-티켓 (출력·저장)',false],['[백팩] 숙소 예약 확인서',false],
+  ['[백팩] 여행자보험 가입',false],['[백팩] eSIM 또는 로밍 준비',false],
+  ['[캐리어] 멀티어댑터 (두바이 G타입·영국식 3핀)',false],
+  ['[백팩] 보조배터리 (위탁 금지 · 기내 필수)',false],['[백팩] 상비약 (소화제·해열제·밴드)',false],
+  ['[캐리어] 출장 정장·셔츠·구두',false],['[캐리어] 선크림·스킨·로션',false],
+  ['[캐리어] 얇은 바람막이·가디건 (실내 냉방 대비)',false],['[백팩] 명함·회사 소개자료',false],
+  ['[캐리어] 보조 신발·양말 여유분',false],
+  ['[캐리어] 반팔·셔츠 6~7벌',false],['[캐리어] 얇은 긴바지·슬랙스',false],['[캐리어] 속옷·양말',false],
+  ['[캐리어] 수영복',false],['[캐리어] 편한 운동화',false],['[캐리어] 실내 슬리퍼',false],
+  ['[캐리어] 샴푸·바디워시·치약·칫솔·향수 (100ml↑ 액체류)',false],
+  ['[캐리어] 면도기·눈썹칼·손톱깎이 (날붙이)',false],['[캐리어] 여분 충전 케이블',false],
+  ['[캐리어] 지퍼백·여분 쇼핑백 (귀국 짐용)',false],['[캐리어] 접이식 우산 (양산 겸용)',false],
+  ['[백팩] 모바일 탑승권 (EK323 · 71K)',false],['[백팩] 해외결제 카드 (트래블월렛 등)',false],
+  ['[백팩] 스마트폰·이어폰',false],['[백팩] 노트북·태블릿·충전기',false],
+  ['[백팩] 기내용 멀티어댑터 1개',false],
+  ['[백팩] 1L 투명 지퍼백 · 소용량 액체 (100ml↓ 립밤·핸드크림·안약·미스트)',false],
+  ['[백팩] 목베개·안대·귀마개',false],['[백팩] 기내용 후드·경량패딩',false],
+  ['[백팩] 선글라스·시계·현금',false],['[백팩] AED 현금 100~200',false],
+  ['[백팩] 평소 먹는 약 · 규제 성분 영문 처방전 (코데인·트라마돌 등)',false]
 ];
 
 const PHRASES=[
@@ -2000,13 +2024,33 @@ function renderMapPins(fit){
 }
 
 /* ================= checklist ================= */
+const CKG=[
+  {g:'캐리어', ic:'🧳', sub:'위탁수화물', box:'ckListCarry'},
+  {g:'백팩',   ic:'🎒', sub:'기내수화물', box:'ckListBag'}
+];
+const CKRE=/^\s*\[(캐리어|백팩)\]\s*/;
+function ckGroupOf(x){ const m=String((x&&x.label)||'').match(CKRE); return m?m[1]:'미분류'; }
+function ckText(x){ return String((x&&x.label)||'').replace(CKRE,''); }
+function ckRowHTML(x){
+  return '<div class="ck-row '+(x.done?'on':'')+'" data-ck="'+esc(x.id)+'">'
+    +'<div class="ck-box">✓</div><div class="ckl">'+esc(ckText(x))+'</div>'
+    +'<button class="x" data-ckdel="'+esc(x.id)+'" aria-label="삭제">✕</button></div>';
+}
+function ckGroupHTML(g, list, sub){
+  const done=list.filter(x=>x.done).length;
+  return '<div class="ck-gh"><span class="ck-gi">'+g.ic+'</span><b>'+g.g+'</b>'
+    +'<span class="ck-gs">'+(sub||g.sub)+'</span><span class="ck-gc">'+done+'/'+list.length+'</span></div>'
+    +(list.length?list.map(ckRowHTML).join(''):'<div class="ck-none">아직 없어요</div>');
+}
 function renderChecklist(){
   const list=DB.ck||[];
   const done=list.filter(x=>x.done).length;
   $('#ckCnt').textContent=done+'/'+list.length;
   $('#ckBar').style.width=(list.length?(done/list.length*100):0)+'%';
-  $('#ckList').innerHTML=list.map(x=>'<div class="ck-row '+(x.done?'on':'')+'" data-ck="'+esc(x.id)+'">'
-    +'<div class="ck-box">✓</div><div class="ckl">'+esc(x.label)+'</div><button class="x" data-ckdel="'+esc(x.id)+'">✕</button></div>').join('');
+  CKG.forEach(g=>{ const el=$('#'+g.box); if(el) el.innerHTML=ckGroupHTML(g, list.filter(x=>ckGroupOf(x)===g.g)); });
+  const misc=list.filter(x=>ckGroupOf(x)==='미분류');
+  const m=$('#ckListMisc');
+  if(m){ m.hidden=!misc.length; m.innerHTML=misc.length?ckGroupHTML({g:'미분류',ic:'·',sub:''},misc,'그룹 미지정'):''; }
 }
 async function toggleCk(id){
   const it=DB.ck.find(x=>String(x.id)===String(id)); if(!it) return;
@@ -2016,13 +2060,14 @@ async function toggleCk(id){
     else lsSet('dubai.ck',DB.ck);
   }catch(e){ toast('저장 실패'); }
 }
-async function addCk(){
-  const v=$('#ckInput').value.trim(); if(!v) return;
-  const row={label:v,done:false,author:who.name||null};
+async function addCk(group, inputId){
+  const el=$('#'+inputId); if(!el) return;
+  const v=el.value.trim(); if(!v) return;
+  const row={label:'['+group+'] '+v,done:false,author:who.name||null};
   try{
     if(DB.mode==='cloud'){ const ins=await sbInsert('dubai_checklist',row); DB.ck.push(ins); }
     else { row.id=localId(DB.ck); DB.ck.push(row); lsSet('dubai.ck',DB.ck); }
-    $('#ckInput').value=''; renderChecklist();
+    el.value=''; renderChecklist();
   }catch(e){ toast('추가 실패'); }
 }
 async function delCk(id){
@@ -2526,8 +2571,10 @@ function bind(){
   $('#lbClose').onclick=()=>{ $('#lightbox').hidden=true; };
   $('#lightbox').onclick=e=>{ if(e.target.id==='lightbox') $('#lightbox').hidden=true; };
 
-  $('#ckAdd').onclick=addCk;
-  $('#ckInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addCk(); } });
+  $('#ckAddCarry').onclick=()=>addCk('캐리어','ckInCarry');
+  $('#ckAddBag').onclick=()=>addCk('백팩','ckInBag');
+  $('#ckInCarry').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addCk('캐리어','ckInCarry'); } });
+  $('#ckInBag').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addCk('백팩','ckInBag'); } });
 
   $('#amtAed').addEventListener('input',convAed2Krw);
   $('#amtKrw').addEventListener('input',convKrw2Aed);
