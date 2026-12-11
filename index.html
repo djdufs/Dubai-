@@ -995,6 +995,78 @@ input:focus,textarea:focus,select:focus{outline:none}
   .clk b{font-size:17.5px}
   .brand-txt{display:none}
 }
+
+/* ============================================================
+   귀국 카운트다운 — 진입 팝업 + 시차 아래 인라인 카드
+   ============================================================ */
+.ret-modal{position:fixed; inset:0; z-index:2600; display:flex; align-items:center; justify-content:center;
+  padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+  background:rgba(4,4,6,.74); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px)}
+.ret-modal[hidden]{display:none !important}
+.ret-modal.out{animation:retFadeOut .26s ease forwards}
+@keyframes retFadeOut{to{opacity:0}}
+.ret-card{position:relative; width:100%; max-width:392px; border-radius:18px; padding:0 16px 15px;
+  max-height:calc(100dvh - 32px); overflow-x:hidden; overflow-y:auto;
+  background:var(--guilloche), linear-gradient(158deg,#26262C 0%,#1A1A1E 56%,#171719 100%);
+  border:1px solid var(--goldline); box-shadow:inset 0 0 0 1px #2B261E, 0 26px 70px rgba(0,0,0,.74);
+  animation:retPop .42s cubic-bezier(.2,1.42,.42,1) both}
+.ret-card.out{animation:retFold .26s cubic-bezier(.4,0,.92,.4) forwards}
+@keyframes retPop{from{opacity:0; transform:translateY(14px) scale(.92)} to{opacity:1; transform:none}}
+@keyframes retFold{to{opacity:0; transform:translateY(26px) scale(.9)}}
+.ret-band{height:15px; margin:0 -16px 12px; background-color:#2B261E;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='17' viewBox='0 0 26 17'%3E%3Cpath d='M13 1 24.5 8.5 13 16 1.5 8.5Z' fill='none' stroke='%23E3BA76' stroke-opacity='.30'/%3E%3Cpath d='M13 5.6 18 8.5 13 11.4 8 8.5Z' fill='none' stroke='%23E3BA76' stroke-opacity='.14'/%3E%3Ccircle cx='13' cy='8.5' r='.9' fill='%23E3BA76' fill-opacity='.5'/%3E%3C/svg%3E");
+  background-repeat:repeat-x; background-position:center; background-size:26px 17px;
+  border-bottom:1px solid rgba(227,186,118,.20)}
+.ret-hd{display:flex; align-items:center; gap:8px; margin-bottom:11px}
+.ret-kick{font-size:8.5px; font-weight:800; letter-spacing:2.2px; color:var(--gold)}
+.ret-kick i{font-style:normal; opacity:.45; margin:0 5px}
+.ret-x{margin-left:auto; width:29px; height:29px; border-radius:50%; display:grid; place-items:center;
+  font-size:11.5px; color:var(--ink2); background:rgba(255,255,255,.04); border:1px solid var(--hair);
+  transition:transform .16s ease, background .16s ease}
+.ret-x:hover{background:rgba(227,186,118,.10); border-color:var(--goldline); color:var(--gold)}
+.ret-x:active{transform:scale(.93)}
+.ret-title{font-size:13.5px; font-weight:600; letter-spacing:-.1px; color:var(--ink2); line-height:1.4}
+.ret-title b{color:var(--ink); font-weight:800}
+.ret-count{display:flex; align-items:baseline; flex-wrap:wrap; gap:0 2px; margin:5px 0 0; font-variant-numeric:tabular-nums}
+.ret-count #retHh{font-size:52px; font-weight:800; letter-spacing:-2.8px; line-height:1.06;
+  background:linear-gradient(180deg,#F8E7C4,#DCB273 58%,#B98A43); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 16px rgba(227,186,118,.16))}
+.ret-count .u{font-size:12px; font-weight:800; color:var(--gold); letter-spacing:.6px; margin:0 10px 0 4px}
+.ret-count #retMm,.ret-count #retSs{font-size:21px; font-weight:800; color:var(--silver); letter-spacing:-.4px}
+.ret-count .u.sm{font-size:9.5px; font-weight:700; color:var(--ink3); letter-spacing:.7px; margin:0 8px 0 2px}
+.ret-welcome{margin:7px 0 0; font-size:19px; font-weight:800; letter-spacing:-.4px; color:var(--gold); line-height:1.3}
+.ret-welcome small{display:block; margin-top:4px; font-size:11px; font-weight:600; letter-spacing:.2px; color:var(--ink3)}
+.ret-card.done .ret-count{display:none}
+.ret-letter{margin:11px 0 0; padding:11px 13px; border-radius:12px;
+  border:1px solid rgba(227,186,118,.20); border-left:2px solid var(--gold);
+  background:linear-gradient(180deg, rgba(227,186,118,.055), rgba(227,186,118,.012));
+  font-size:12.5px; line-height:1.78; color:#EADFC8; letter-spacing:.1px; word-break:keep-all}
+.ret-meta{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:11px;
+  font-size:9.5px; font-weight:600; letter-spacing:.2px; color:var(--ink3)}
+.ret-meta b{color:var(--gold); font-weight:700; letter-spacing:.4px; font-variant-numeric:tabular-nums}
+
+.ret-inline{margin:0 0 12px; overflow:hidden; will-change:height}
+.ret-inline-in{position:relative; display:block; width:100%; text-align:left; overflow:hidden; padding:12px 14px;
+  border-radius:14px; background:var(--guilloche), linear-gradient(150deg,#242429,#1A1A1E 72%);
+  border:1px solid var(--goldline); box-shadow:inset 0 0 0 1px #2B261E, 0 12px 28px rgba(0,0,0,.44);
+  cursor:pointer; transition:transform .16s ease, border-color .16s ease}
+.ret-inline-in:before{content:""; position:absolute; left:0; top:0; bottom:0; width:2px;
+  background:linear-gradient(180deg, var(--gold), rgba(227,186,118,0))}
+.ret-inline-in:active{transform:scale(.985)}
+.ri-top{display:flex; align-items:center; gap:7px; min-width:0}
+.ri-pill{flex:0 0 auto; font-size:8px; font-weight:800; letter-spacing:1.5px; color:var(--gold);
+  background:var(--accent-soft); border:1px solid var(--accent-bd); border-radius:999px; padding:2px 8px; line-height:1.5}
+.ri-lbl{font-size:10.5px; font-weight:600; color:var(--ink3); letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ri-more{margin-left:auto; flex:0 0 auto; font-size:9.5px; font-weight:700; color:var(--gold); letter-spacing:.2px}
+.ri-count{display:flex; align-items:baseline; gap:1px; margin-top:6px; font-variant-numeric:tabular-nums}
+.ri-count b{font-size:23px; font-weight:800; letter-spacing:-.8px; color:var(--gold)}
+.ri-count i{font-style:normal; font-size:14.5px; font-weight:800; color:var(--ink2); letter-spacing:-.3px}
+.ri-count .u{font-size:9.5px; font-weight:700; color:var(--gold2); letter-spacing:.5px; margin:0 7px 0 2px}
+.ri-count .u.sm{color:var(--ink3); font-size:9px; margin:0 6px 0 1px}
+.ri-welcome{margin-top:6px; font-size:15px; font-weight:800; letter-spacing:-.3px; color:var(--gold)}
+.ri-letter{margin:8px 0 0; padding-top:7px; border-top:1px dashed rgba(227,186,118,.18);
+  font-size:10.5px; line-height:1.62; color:#CFC6B4; letter-spacing:.05px; word-break:keep-all}
+body.ret-lock{overflow:hidden}
 </style>
 </head>
 <body>
@@ -1029,6 +1101,22 @@ input:focus,textarea:focus,select:focus{outline:none}
 </header>
 
 <main>
+  <!-- 시차(헤더 듀얼 클락) 바로 아래로 접히는 귀국 카운트다운 카드 -->
+  <div class="ret-inline" id="retInline" hidden>
+    <div class="ret-inline-in" id="retInlineCard" role="button" tabindex="0" aria-label="건우 귀국 카운트다운 — 누르면 편지 팝업을 다시 엽니다">
+      <div class="ri-top">
+        <span class="ri-pill">HOME</span>
+        <span class="ri-lbl" id="riTitle">건우가 돌아오기까지</span>
+        <span class="ri-more">펼치기 ›</span>
+      </div>
+      <div class="ri-count" id="riCount">
+        <b id="riHh">--</b><span class="u">시간</span><i id="riMm">--</i><span class="u sm">분</span><i id="riSs">--</i><span class="u sm">초</span>
+      </div>
+      <div class="ri-welcome" id="riWelcome" hidden>건우 도착 🎉</div>
+      <div class="ri-letter" id="riLetter"></div>
+    </div>
+  </div>
+
   <div class="banner" id="banner" hidden></div>
 
   <!-- ================= HOME ================= -->
@@ -1509,6 +1597,24 @@ input:focus,textarea:focus,select:focus{outline:none}
   </div>
 </div>
 
+<!-- ============ 귀국 카운트다운 팝업 ============ -->
+<div class="ret-modal" id="retModal" role="dialog" aria-modal="true" aria-label="건우 귀국 카운트다운" hidden>
+  <div class="ret-card" id="retCard">
+    <div class="ret-band" aria-hidden="true"></div>
+    <div class="ret-hd">
+      <span class="ret-kick">KE5952<i>·</i>RETURN</span>
+      <button class="ret-x" id="retClose" aria-label="닫고 시차 아래로 접기">✕</button>
+    </div>
+    <div class="ret-title" id="retTitle">건우가 <b>한국으로 돌아오기까지</b></div>
+    <div class="ret-count" id="retCount">
+      <b id="retHh">--</b><span class="u">시간</span><b id="retMm">--</b><span class="u sm">분</span><b id="retSs">--</b><span class="u sm">초</span>
+    </div>
+    <div class="ret-welcome" id="retWelcome" hidden>건우가 한국에 도착했어 🎉<small>12.12(토) 16:55 인천 T1 입국 · 기다렸어 건우야</small></div>
+    <p class="ret-letter" id="retLetter">남은시간까지 안전하게 즐겁게 최대한으로 즐기다가 한국에서 보자 건우야 사랑해 보거싶어 -엉진-</p>
+    <div class="ret-meta"><span>도착 <b>12.12(토) 16:55</b> · 인천 ICN T1</span><span>✕ 를 누르면 시차 아래로 접혀요</span></div>
+  </div>
+</div>
+
 <div class="lb" id="lightbox" hidden><button class="x" id="lbClose">✕</button><img id="lbImg" alt="사진"></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -1623,6 +1729,67 @@ function tickClock(){
   $('#clkGst').textContent=fmtG.format(now);
   $('#dtGst').textContent=fmtGD.format(now);
   tickDday(now);
+  tickReturn(now);
+}
+
+/* ================= 귀국 카운트다운 (HOME 도착까지) ================= */
+function retLeft(now){
+  const left=Math.max(0, HOME-now);
+  return {H:Math.floor(left/3600000), M:Math.floor(left%3600000/60000), S:Math.floor(left%60000/1000), left:left};
+}
+function tickReturn(now){
+  const t=retLeft(now||new Date()), done=t.left<=0;
+  const hh=String(t.H), mm=pad(t.M), ss=pad(t.S);
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('retHh',hh); set('retMm',mm); set('retSs',ss);
+  set('riHh',hh); set('riMm',mm); set('riSs',ss);
+  const card=$('#retCard'); if(card) card.classList.toggle('done',done);
+  const cnt=$('#retCount'); if(cnt) cnt.hidden=done;
+  const wel=$('#retWelcome'); if(wel) wel.hidden=!done;
+  const ttl=$('#retTitle'); if(ttl) ttl.innerHTML=done?'건우가 <b>한국에 도착했어</b>':'건우가 <b>한국으로 돌아오기까지</b>';
+  const lbl=$('#riTitle'); if(lbl) lbl.textContent=done?'건우 도착 완료':'건우가 돌아오기까지';
+  const ric=$('#riCount'); if(ric) ric.hidden=done;
+  const riw=$('#riWelcome'); if(riw) riw.hidden=!done;
+}
+const RET_LETTER='남은시간까지 안전하게 즐겁게 최대한으로 즐기다가 한국에서 보자 건우야 사랑해 보거싶어 -엉진-';
+function retOpen(){
+  const m=$('#retModal'), c=$('#retCard');
+  if(!m||!c) return;
+  c.classList.remove('out'); m.classList.remove('out');
+  m.hidden=false; document.body.classList.add('ret-lock');
+  const x=$('#retClose'); if(x) setTimeout(()=>{ try{ x.focus({preventScroll:true}); }catch(e){} },60);
+  tickReturn();
+}
+let retClosing=false;
+function retCloseToInline(){
+  const m=$('#retModal'), c=$('#retCard');
+  if(!m||m.hidden||retClosing) return;
+  retClosing=true;
+  c.classList.add('out'); m.classList.add('out');
+  setTimeout(()=>{
+    m.hidden=true; m.classList.remove('out'); c.classList.remove('out');
+    document.body.classList.remove('ret-lock');
+    retClosing=false;
+    retInsertInline();
+  }, 250);
+}
+function retInsertInline(){
+  const el=$('#retInline');
+  if(!el) return;
+  el.hidden=false;
+  const h=el.getBoundingClientRect().height;
+  el.style.height='0px'; el.style.opacity='0'; el.style.transform='translateY(-10px) scale(.94)';
+  void el.offsetHeight;
+  el.style.transition='height .58s cubic-bezier(.34,1.56,.64,1), opacity .24s ease, transform .58s cubic-bezier(.34,1.56,.64,1)';
+  el.style.height=h+'px'; el.style.opacity='1'; el.style.transform='none';
+  setTimeout(()=>{ el.style.height='auto'; el.style.transition=''; }, 640);
+  const inner=$('#retInlineCard');
+  if(inner && inner.animate){
+    try{ inner.animate([{boxShadow:'0 0 0 0 rgba(227,186,118,.5)'},{boxShadow:'0 0 0 13px rgba(227,186,118,0)'}],{duration:780, easing:'ease-out'}); }catch(e){}
+  }
+  const hdr=document.querySelector('.hdr');
+  const top=el.getBoundingClientRect().top, hdrH=hdr?hdr.offsetHeight:0;
+  if(top < hdrH-4 || top > window.innerHeight-120) window.scrollTo({top:0, behavior:'smooth'});
 }
 function tickDday(now){
   let phase='출국까지', target=DEP, num, cap, from, to;
@@ -2526,6 +2693,17 @@ function bind(){
   $('#whoBtn').onclick=()=>{ $('#whoSheet').hidden=false; };
   $$('#whoSheet [data-who]').forEach(b=>b.onclick=()=>setWho(b.dataset.who));
 
+  /* 귀국 카운트다운: X → 시차 아래 인라인 카드, 카드 탭 → 팝업 다시 열기 */
+  const retC=$('#retClose'); if(retC) retC.onclick=retCloseToInline;
+  const retM=$('#retModal');
+  if(retM) retM.addEventListener('click',e=>{ if(e.target===retM) retCloseToInline(); });
+  const retI=$('#retInlineCard');
+  if(retI){
+    retI.onclick=retOpen;
+    retI.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); retOpen(); } });
+  }
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && retM && !retM.hidden) retCloseToInline(); });
+
   $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.pg));
   document.body.addEventListener('click',e=>{
     const g=e.target.closest('[data-goto]'); if(g){ go(g.dataset.goto); return; }
@@ -3203,6 +3381,8 @@ function boot(){
   $('#heroSteps').style.gridTemplateColumns='repeat(2,1fr)';
   tickClock(); setInterval(tickClock,1000);
   loadWho(); renderPhrases(); bind(); bindShop(); aiBind(); warmVoices(); bindTranslator();
+  const riL=$('#riLetter'); if(riL) riL.textContent=RET_LETTER; tickReturn();
+  setTimeout(retOpen, 380);
   loadWeather(); loadRate();
   initDB();
   setInterval(giftTick,1000);
