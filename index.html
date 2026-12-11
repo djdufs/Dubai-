@@ -1066,6 +1066,8 @@ input:focus,textarea:focus,select:focus{outline:none}
 .ri-count .u{font-size:9.5px; font-weight:700; color:var(--gold2); letter-spacing:.5px; margin:0 7px 0 2px}
 .ri-count .u.sm{color:var(--ink3); font-size:9px; margin:0 6px 0 1px}
 .ri-welcome{margin-top:6px; font-size:15px; font-weight:800; letter-spacing:-.3px; color:var(--gold)}
+.ri-letter{margin:8px 0 0; padding-top:7px; border-top:1px dashed rgba(227,186,118,.18);
+  font-size:10.5px; line-height:1.62; color:#CFC6B4; letter-spacing:.05px; word-break:keep-all}
 .ri-dest{display:flex; align-items:center; gap:5px; margin:5px 0 0; font-size:9.5px; font-weight:600;
   letter-spacing:.2px; color:var(--ink3); font-variant-numeric:tabular-nums}
 .ri-dest b{color:var(--gold2); font-weight:700; letter-spacing:.3px}
@@ -1104,7 +1106,7 @@ body.ret-lock{overflow:hidden}
 </header>
 
 <main>
-  <!-- 시차(헤더 듀얼 클락) 바로 아래로 접히는 귀국 카운트다운 카드 — 편지 문구는 팝업에서만 -->
+  <!-- 시차(헤더 듀얼 클락) 바로 아래로 접히는 귀국 카운트다운 카드 — 닫으면 카운트다운 + 편지 원문을 함께 남긴다 -->
   <div class="ret-inline" id="retInline" hidden>
     <div class="ret-inline-in" id="retInlineCard" role="button" tabindex="0" aria-label="건우 귀국 카운트다운 — 누르면 편지 팝업을 다시 엽니다">
       <div class="ri-top">
@@ -1116,6 +1118,7 @@ body.ret-lock{overflow:hidden}
         <b id="riHh">--</b><span class="u">시간</span><i id="riMm">--</i><span class="u sm">분</span><i id="riSs">--</i><span class="u sm">초</span>
       </div>
       <div class="ri-welcome" id="riWelcome" hidden>건우 도착 🎉</div>
+      <div class="ri-letter" id="riLetter"></div>
       <div class="ri-dest" id="riDest">도착 <b>12.12(토) 16:55</b> · 인천 ICN T1</div>
     </div>
   </div>
@@ -1614,7 +1617,7 @@ body.ret-lock{overflow:hidden}
     </div>
     <div class="ret-welcome" id="retWelcome" hidden>건우가 한국에 도착했어 🎉<small>12.12(토) 16:55 인천 T1 입국 · 기다렸어 건우야</small></div>
     <p class="ret-letter" id="retLetter">남은시간까지 안전하게 즐겁게 최대한으로 즐기다가 한국에서 보자 건우야 사랑해 보거싶어 -엉진-</p>
-    <div class="ret-meta"><span>도착 <b>12.12(토) 16:55</b> · 인천 ICN T1</span><span>✕ 를 누르면 시차 아래에 남아요</span></div>
+    <div class="ret-meta"><span>도착 <b>12.12(토) 16:55</b> · 인천 ICN T1</span></div>
   </div>
 </div>
 
@@ -3385,6 +3388,7 @@ function boot(){
   $('#heroSteps').style.gridTemplateColumns='repeat(2,1fr)';
   tickClock(); setInterval(tickClock,1000);
   loadWho(); renderPhrases(); bind(); bindShop(); aiBind(); warmVoices(); bindTranslator();
+  const riL=$('#riLetter'); if(riL) riL.textContent=RET_LETTER;
   tickReturn();
   setTimeout(retOpen, 380);
   loadWeather(); loadRate();
